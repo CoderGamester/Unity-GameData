@@ -43,6 +43,8 @@ namespace GameLovers.GameData
 			typeof(string[]),
 			typeof(float[]),
 			typeof(double[]),
+			typeof(floatP),
+			typeof(floatP[]),
 		};
 
 		public ConfigTypesBinder(IEnumerable<Type> allowedConfigTypes)

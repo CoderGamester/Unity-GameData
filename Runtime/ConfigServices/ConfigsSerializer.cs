@@ -82,7 +82,8 @@ namespace GameLovers.GameData
 					new Vector2JsonConverter(),
 					new Vector3JsonConverter(),
 					new Vector4JsonConverter(),
-					new QuaternionJsonConverter()
+					new QuaternionJsonConverter(),
+					new FloatPJsonConverter()
 				}
 			};
 		}

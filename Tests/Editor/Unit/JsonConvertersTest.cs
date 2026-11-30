@@ -10,6 +10,15 @@ namespace GameLovers.GameData.Tests
 	[TestFixture]
 	public class JsonConvertersTest
 	{
+		[Serializable]
+		private struct FloatPConfig
+		{
+			public floatP Speed;
+			public floatP NegZero;
+			public floatP Subnormal;
+			public floatP Missing;
+		}
+
 		private JsonSerializerSettings _settings;
 
 		[SetUp]
@@ -23,7 +32,8 @@ namespace GameLovers.GameData.Tests
 					new Vector2JsonConverter(),
 					new Vector3JsonConverter(),
 					new Vector4JsonConverter(),
-					new QuaternionJsonConverter()
+					new QuaternionJsonConverter(),
+					new FloatPJsonConverter()
 				}
 			};
 		}
@@ -112,6 +122,74 @@ namespace GameLovers.GameData.Tests
 			Assert.AreEqual(quat.y, result.y, 0.0001f);
 			Assert.AreEqual(quat.z, result.z, 0.0001f);
 			Assert.AreEqual(quat.w, result.w, 0.0001f);
+		}
+
+		[Test]
+		// ADMIT: FloatPJsonConverter writes and reads bit-exact IEEE binary32 raw bits so special values such as
+		// -0, subnormal Epsilon, and NaN survive JSON serialization identically.
+		// RCR: FloatPJsonConverter.cs WriteJson — write `0u` instead of `value.RawValue` → RED (json is "0"). 2026-11-26
+		public void FloatP_JsonConverter_RoundTripsBitExactRawBits()
+		{
+			var values = new[] { (floatP)1.5f, -floatP.Zero, floatP.Epsilon, floatP.NaN, floatP.MaxValue };
+
+			foreach (var value in values)
+			{
+				var json = JsonConvert.SerializeObject(value, _settings);
+				var result = JsonConvert.DeserializeObject<floatP>(json, _settings);
+
+				Assert.AreEqual(value.RawValue.ToString(), json);
+				Assert.AreEqual(value.RawValue, result.RawValue);
+			}
+		}
+
+		[Test]
+		// ADMIT: floatP marks its struct [Serializable] and _raw [SerializeField] so Unity JsonUtility and
+		// ScriptableObject serialization preserve bit-exact values instead of dropping them to zero.
+		// RCR: floatP.cs _raw — remove `[SerializeField]` → RED (restored.Speed.RawValue is 0). 2026-11-26
+		public void FloatP_UnityJsonUtility_RoundTripsBitExactRawBits()
+		{
+			var original = new FloatPConfig
+			{
+				Speed = (floatP)1.5f,
+				NegZero = -floatP.Zero,
+				Subnormal = floatP.Epsilon,
+				Missing = floatP.NaN
+			};
+			var json = JsonUtility.ToJson(original);
+			var restored = JsonUtility.FromJson<FloatPConfig>(json);
+
+			Assert.AreEqual(original.Speed.RawValue, restored.Speed.RawValue);
+			Assert.AreEqual(original.NegZero.RawValue, restored.NegZero.RawValue);
+			Assert.AreEqual(original.Subnormal.RawValue, restored.Subnormal.RawValue);
+			Assert.AreEqual(original.Missing.RawValue, restored.Missing.RawValue);
+		}
+
+		[Test]
+		// ADMIT: ConfigsSerializer registers FloatPJsonConverter so TrustedOnly client/server serialization preserves
+		// floatP fields instead of silently deserializing zero.
+		// RCR: ConfigsSerializer.cs ConfigsSerializer — remove `new FloatPJsonConverter()` → RED (RawValue is 0). 2026-11-26
+		public void FloatP_ConfigsSerializerTrustedOnly_RoundTripsBitExactRawBits()
+		{
+			var source = new ConfigsProvider();
+			var original = new FloatPConfig
+			{
+				Speed = (floatP)3.25f,
+				NegZero = -floatP.Zero,
+				Subnormal = floatP.Epsilon,
+				Missing = floatP.NaN
+			};
+
+			source.AddSingletonConfig(original);
+
+			var serializer = new ConfigsSerializer(SerializationSecurityMode.TrustedOnly);
+			var json = serializer.Serialize(source, "1");
+			var target = serializer.Deserialize<ConfigsProvider>(json);
+			var restored = target.GetConfig<FloatPConfig>();
+
+			Assert.AreEqual(original.Speed.RawValue, restored.Speed.RawValue);
+			Assert.AreEqual(original.NegZero.RawValue, restored.NegZero.RawValue);
+			Assert.AreEqual(original.Subnormal.RawValue, restored.Subnormal.RawValue);
+			Assert.AreEqual(original.Missing.RawValue, restored.Missing.RawValue);
 		}
 	}
 }
