@@ -1,6 +1,7 @@
 using System;
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
+using UnityEngine;
 
 namespace GameLovers.GameData
 {
@@ -11,10 +12,11 @@ namespace GameLovers.GameData
 	/// <author>
 	/// https://github.com/CodesInChaos/floatP/tree/master
 	/// </author>
+	[Serializable]
 	[DebuggerDisplay("{ToStringInv()}")]
 	public struct floatP : IEquatable<floatP>, IComparable<floatP>, IComparable, IFormattable
 	{
-		private readonly uint _raw;
+		[SerializeField] private uint _raw;
 
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		internal floatP(uint raw)
