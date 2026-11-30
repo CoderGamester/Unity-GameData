@@ -2,7 +2,7 @@
   "name": "com.gamelovers.gamedata",
   "displayName": "GameLovers GameData",
   "author": "Miguel Tomas",
-  "version": "1.0.3",
+  "version": "1.1.0",
   "unity": "6000.0",
   "license": "MIT",
   "description": "Core game-data utilities: typed configuration storage, observable values and collections, deterministic floatP math, serialization helpers, versioning, and editor tools.",

@@ -4,10 +4,18 @@ All notable changes to this package will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.1.0] - 2026-11-30
+
+**New**:
+- **Deterministic `floatP` serialization**: Marked `floatP` as `[Serializable]` with serialized `_raw` bits so it persists bit-exactly in Unity `ScriptableObject` assets and `JsonUtility`.
+- Added `FloatPJsonConverter` (serializing bit-exact IEEE binary32 raw `uint` values) and registered it in `ConfigsSerializer` and `ConfigTypesBinder` so `floatP` fields round-trip cleanly in `TrustedOnly` and `Secure` modes.
+- Added `FloatPPropertyDrawer` (UI Toolkit with IMGUI fallback) so `floatP` fields display and edit as readable floats in the Unity Inspector.
 
 **Changed**:
 - Declared Unity 6000.0 as the package minimum and documented 6000.0.x, 6000.3.x, and 6000.5.x as compatibility reference streams.
+
+**Fixed**:
+- Fixed `ConfigsScriptableObjectInspector` row layout clipping on narrow Inspector widths by stacking the entry key header above the value foldout.
 
 ## [1.0.3] - 2026-08-04
 
