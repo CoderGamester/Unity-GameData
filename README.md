@@ -40,17 +40,20 @@ Save this example as `GameDataExample.cs` and attach it to an active GameObject.
 `Potion (max players: 4)` in the Console.
 
 ```csharp
+using System;
 using GameLovers.GameData;
 using UnityEngine;
 
 public sealed class GameDataExample : MonoBehaviour
 {
+    [Serializable]
     private struct ItemConfig
     {
         public int Id;
         public string Name;
     }
 
+    [Serializable]
     private struct GameRules
     {
         public int MaxPlayers;
@@ -99,7 +102,8 @@ serializer.RegisterAllowedTypes(new[] { typeof(ItemConfig) });
 
 A legacy record with only ID `0` can represent a singleton or a collection with one item. The reader
 requires an explicit kind for each ambiguous type. Use the application's original registration to
-choose the kind. Keep the original payload until you have validated the migrated copy.
+choose the kind. Use `[Serializable]` for configuration types you plan to write back, as in the first
+example. Keep the original payload until you have validated the migrated copy.
 
 ```csharp
 using System;
