@@ -61,6 +61,47 @@ namespace GameLovers.GameData.Tests
 		}
 
 		[Test]
+		// ADMIT: ObservableBatch.Dispose must flush later fields even when an earlier observer throws.
+		// RCR: ObservableBatch.cs Dispose — immediately rethrow the first observer exception → RED
+		// (expected one later field update, but observed zero). 2026-12-23
+		public void Dispose_FirstObserverThrows_FlushesLaterFieldAndDoesNotRetry()
+		{
+			var first = new ObservableField<int>(0);
+			var later = new ObservableField<int>(0);
+			var failure = new InvalidOperationException("First observer failed.");
+			var firstCalls = 0;
+			var laterChanges = new List<(int Previous, int Current)>();
+			first.Observe((_, _) =>
+			{
+				firstCalls++;
+				throw failure;
+			});
+			later.Observe((previous, current) => laterChanges.Add((previous, current)));
+
+			var batch = new ObservableBatch();
+			batch.Add(first);
+			batch.Add(later);
+			first.Value = 1;
+			later.Value = 2;
+
+			Assert.AreSame(failure, Assert.Throws<InvalidOperationException>(batch.Dispose));
+			CollectionAssert.AreEqual(new[] { (0, 2) }, laterChanges);
+
+			later.Value = 3;
+			CollectionAssert.AreEqual(new[] { (0, 2), (2, 3) }, laterChanges);
+
+			using (later.BeginBatch())
+			{
+				later.Value = 4;
+				batch.Dispose();
+				CollectionAssert.AreEqual(new[] { (0, 2), (2, 3) }, laterChanges);
+			}
+
+			Assert.AreEqual(1, firstCalls);
+			CollectionAssert.AreEqual(new[] { (0, 2), (2, 3), (3, 4) }, laterChanges);
+		}
+
+		[Test]
 		// ADMIT: ObservableBatch.Dispose replays in insertion order, so a computed field added after its sources
 		// resumes last and recomputes once.
 		// RCR: ObservableBatch.cs Dispose — reverse the loop (`for (var i = _observables.Count - 1; i > -1; i--)`) →

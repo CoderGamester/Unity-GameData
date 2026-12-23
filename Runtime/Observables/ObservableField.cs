@@ -72,7 +72,7 @@ namespace GameLovers.GameData
 		private readonly List<Action> _dependencyActions = new List<Action>();
 
 		private T _value;
-		private bool _isBatching;
+		private int _batchDepth;
 		private T _batchPreviousValue;
 
 		/// <inheritdoc cref="IObservableField{T}.Value" />
@@ -120,9 +120,8 @@ namespace GameLovers.GameData
 		/// <inheritdoc />
 		void IBatchable.SuppressNotifications()
 		{
-			if (!_isBatching)
+			if (_batchDepth++ == 0)
 			{
-				_isBatching = true;
 				_batchPreviousValue = _value;
 			}
 		}
@@ -130,11 +129,20 @@ namespace GameLovers.GameData
 		/// <inheritdoc />
 		void IBatchable.ResumeNotifications()
 		{
-			if (_isBatching)
+			if (_batchDepth == 0)
 			{
-				_isBatching = false;
-				InvokeUpdate(_batchPreviousValue);
+				return;
 			}
+
+			_batchDepth--;
+			if (_batchDepth != 0)
+			{
+				return;
+			}
+
+			var previousValue = _batchPreviousValue;
+			_batchPreviousValue = default;
+			InvokeUpdate(previousValue);
 		}
 
 		/// <inheritdoc />
@@ -210,7 +218,7 @@ namespace GameLovers.GameData
 		/// </summary>
 		protected void InvokeUpdate(T previousValue)
 		{
-			if (_isBatching)
+			if (_batchDepth > 0)
 			{
 				return;
 			}

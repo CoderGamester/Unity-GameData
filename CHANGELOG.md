@@ -4,6 +4,19 @@ All notable changes to this package will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+**Changed**:
+- **BREAKING**: Legacy configuration JSON with only ID zero for a type requires an explicit registration kind. New trusted payloads record the kind.
+
+**Fixed**:
+- Lookups without an ID only return configurations registered as singletons. ID zero remains valid in keyed collections.
+- Nested field batches publish the consolidated value after the outer batch ends.
+- Group batches release remaining fields when an observer throws, so they can deliver later updates.
+
+**Docs**:
+- Added a runnable keyed and singleton config example using the 1.1.0 release and clarified the `floatP` representation and supported JSON round trip.
+
 ## [1.1.0] - 2026-11-30
 
 **New**:
