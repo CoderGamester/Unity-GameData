@@ -123,14 +123,18 @@ namespace GameLovers.GameData.Tests
 			Assert.Throws<KeyNotFoundException>(() => _provider.GetConfig<MockCollectionConfig>(99));
 		}
 
-		[Test]
+		[TestCase(0)]
+		[TestCase(1)]
 		// ADMIT: ConfigsProvider.GetConfig<T>() must refuse an id-keyed container with InvalidOperationException
 		// instead of handing back a default — the singleton-vs-keyed distinction is the API's main trap.
 		// RCR: ConfigsProvider.cs GetConfig<T>() — append `&& false` to the `!TryGetConfig<T>(out var config)`
 		// condition → RED (returns default, no exception). 2026-08-02
-		public void GetConfig_SingletonOnCollection_ThrowsInvalidOperationException()
+		// RCR: ConfigsProvider.cs TryGetConfig<T>(out T) — remove `!_singletons.Contains(typeof(T)) || ` → RED
+		// for ID 0 (TryGetConfig expected False, but was True). 2026-12-23
+		public void GetConfig_SingletonOnCollection_ThrowsInvalidOperationException(int id)
 		{
-			_provider.AddConfigs(c => c.Id, new List<MockCollectionConfig> { new MockCollectionConfig { Id = 1 } });
+			_provider.AddConfigs(c => c.Id, new List<MockCollectionConfig> { new MockCollectionConfig { Id = id } });
+			Assert.IsFalse(_provider.TryGetConfig<MockCollectionConfig>(out _));
 			Assert.Throws<InvalidOperationException>(() => _provider.GetConfig<MockCollectionConfig>());
 		}
 
@@ -262,10 +266,46 @@ namespace GameLovers.GameData.Tests
 				{ typeof(MockSingletonConfig), new Dictionary<int, MockSingletonConfig> { { 0, new MockSingletonConfig { Value = 100 } } } }
 			};
 
-			_provider.UpdateTo(5, newConfigs);
+			_provider.UpdateTo(5, newConfigs, new Dictionary<Type, ConfigKind>
+			{
+				[typeof(MockSingletonConfig)] = ConfigKind.Singleton
+			});
 
 			Assert.AreEqual(5, _provider.Version);
 			Assert.AreEqual(100, _provider.GetConfig<MockSingletonConfig>().Value);
+		}
+
+		[Test]
+		// ADMIT: ConfigsProvider.AddAllConfigs must reject an ambiguous type before applying any part of an update.
+		// RCR: ConfigsProvider.cs AddAllConfigs — append `&& type == typeof(void)` to the singleton-shape guard
+		// → RED (expected InvalidOperationException, but no exception was thrown). 2026-12-23
+		public void UpdateTo_MissingKindForAmbiguousType_DoesNotApplyAnyChanges()
+		{
+			_provider.AddConfigs(config => config.Id, new List<MockCollectionConfig>
+			{
+				new MockCollectionConfig { Id = 1, Name = "Existing" }
+			});
+			_provider.UpdateTo(7, new Dictionary<Type, System.Collections.IEnumerable>());
+
+			var typeOrder = Comparer<Type>.Create((first, second) => string.CompareOrdinal(first.FullName, second.FullName));
+			var payload = new SortedDictionary<Type, System.Collections.IEnumerable>(typeOrder)
+			{
+				[typeof(MockCollectionConfig)] = new Dictionary<int, MockCollectionConfig>
+				{
+					[1] = new MockCollectionConfig { Id = 1, Name = "Replacement" }
+				},
+				[typeof(MockSingletonConfig)] = new Dictionary<int, MockSingletonConfig>
+				{
+					[0] = new MockSingletonConfig { Value = 42 }
+				}
+			};
+			var kinds = new Dictionary<Type, ConfigKind> { [typeof(MockCollectionConfig)] = ConfigKind.Collection };
+
+			Assert.Throws<InvalidOperationException>(() => _provider.UpdateTo(8, payload, kinds));
+
+			Assert.AreEqual(7UL, _provider.Version);
+			Assert.AreEqual("Existing", _provider.GetConfig<MockCollectionConfig>(1).Name);
+			Assert.IsFalse(_provider.GetAllConfigs().ContainsKey(typeof(MockSingletonConfig)));
 		}
 
 		[Test]
@@ -306,7 +346,11 @@ namespace GameLovers.GameData.Tests
 				{ typeof(MockCollectionConfig), collectionContainer }
 			};
 
-			_provider.AddAllConfigs(payload);
+			_provider.AddAllConfigs(payload, new Dictionary<Type, ConfigKind>
+			{
+				[typeof(MockSingletonConfig)] = ConfigKind.Singleton,
+				[typeof(MockCollectionConfig)] = ConfigKind.Collection
+			});
 
 			Assert.AreEqual(7, _provider.GetConfig<MockSingletonConfig>().Value);
 			Assert.AreEqual("One", _provider.GetConfig<MockCollectionConfig>(1).Name);

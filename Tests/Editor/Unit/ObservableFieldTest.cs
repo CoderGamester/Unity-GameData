@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using GameLovers.GameData;
 using NSubstitute;
 using NUnit.Framework;
@@ -283,10 +284,9 @@ namespace GameLovers.GameData.Tests
 		}
 
 		[Test]
-		// ADMIT: ObservableField<T>'s IBatchable.SuppressNotifications must set `_isBatching`, collapsing the writes
-		// inside a batch into one notification carrying the pre-batch previous value.
-		// RCR: ObservableField.cs IBatchable.SuppressNotifications — change `_isBatching = true;` to `false` → RED
-		// (two live notifications and none matching UpdateCall(0,20)). 2026-08-02
+		// ADMIT: ObservableField<T> must suppress writes during a batch and report the change from the original value.
+		// RCR: ObservableField.cs IBatchable.SuppressNotifications — replace `_batchDepth++` with `_batchDepth` → RED
+		// (received 0→10 and 10→20 instead of 0→20). 2026-12-23
 		public void BeginBatch_SuppressesNotifications()
 		{
 			_observableField.Observe(_caller.UpdateCall);
@@ -298,6 +298,31 @@ namespace GameLovers.GameData.Tests
 			}
 
 			_caller.Received(1).UpdateCall(0, 20);
+		}
+
+		[Test]
+		// ADMIT: ObservableField.ResumeNotifications must keep the outer scope suppressed when an inner scope ends.
+		// RCR: ObservableField.cs IBatchable.ResumeNotifications — set _batchDepth to 0 instead of decrementing
+		// → RED (expected no notifications after inner disposal, but observed (0, 2)). 2026-12-23
+		public void BeginBatch_NestedScopes_OnlyOutermostDisposeNotifies()
+		{
+			var changes = new List<(int Previous, int Current)>();
+			_observableField.Observe((previous, current) => changes.Add((previous, current)));
+
+			using (_observableField.BeginBatch())
+			{
+				_observableField.Value = 1;
+				using (_observableField.BeginBatch())
+				{
+					_observableField.Value = 2;
+				}
+
+				Assert.IsEmpty(changes, "Disposing the inner batch must leave notifications suppressed.");
+				_observableField.Value = 3;
+				Assert.IsEmpty(changes, "The outer batch remains open.");
+			}
+
+			CollectionAssert.AreEqual(new[] { (0, 3) }, changes);
 		}
 
 		[Test]

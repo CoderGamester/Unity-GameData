@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Runtime.ExceptionServices;
 
 namespace GameLovers.GameData
 {
@@ -44,13 +45,32 @@ namespace GameLovers.GameData
 		{
 			if (_disposed) return;
 
+			_disposed = true;
+			List<Exception> errors = null;
 			foreach (var observable in _observables)
 			{
-				observable.ResumeNotifications();
+				try
+				{
+					observable.ResumeNotifications();
+				}
+				catch (Exception error)
+				{
+					(errors ??= new List<Exception>()).Add(error);
+				}
 			}
 
 			_observables.Clear();
-			_disposed = true;
+			if (errors == null)
+			{
+				return;
+			}
+
+			if (errors.Count == 1)
+			{
+				ExceptionDispatchInfo.Capture(errors[0]).Throw();
+			}
+
+			throw new AggregateException(errors);
 		}
 	}
 }

@@ -4,6 +4,19 @@ All notable changes to this package will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.html).
 
+## [2.0.0] - 2026-12-23
+
+**Changed**:
+- **Breaking:** `GetConfig<T>()` and `TryGetConfig<T>()` look up singleton registrations. Use the ID overloads for keyed configurations, including ID `0`.
+- **Breaking:** Legacy JSON containing only ID `0` for a type requires an explicit `ConfigKind`. Pass the same kind map to bulk imports of ambiguous, unregistered types. Newly written trusted payloads record each kind. See the [migration guide](https://github.com/CoderGamester/Unity-GameData/tree/2.0.0#migrate-legacy-configuration-json).
+
+**Fixed**:
+- Nested observable field batches publish the consolidated value after the outer batch ends.
+- Group batches finish releasing the remaining fields when an observer throws, so those fields can deliver later updates.
+
+**Docs**:
+- Added a runnable singleton and keyed configuration example and clarified bit-exact `floatP` JSON round trips.
+
 ## [1.1.0] - 2026-11-30
 
 **New**:

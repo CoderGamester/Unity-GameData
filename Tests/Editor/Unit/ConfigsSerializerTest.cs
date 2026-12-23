@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using GameLovers.GameData;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -194,6 +195,62 @@ namespace GameLovers.GameData.Tests
 			Assert.AreEqual("First", newProvider.GetConfig<TestConfig>(0).Name);
 			Assert.AreEqual("Collection1", newProvider.GetConfig<TestConfig>(2).Name);
 			Assert.AreEqual("Collection2", newProvider.GetConfig<TestConfig>(3).Name);
+		}
+
+		[Test]
+		// ADMIT: ConfigsSerializer must preserve a collection with only ID 0 as a collection after a fresh read.
+		// RCR: ConfigsProvider.cs TryGetConfig<T>(out T) — remove `!_singletons.Contains(typeof(T)) || `
+		// → RED (restored collection's no-ID lookup expected False, but was True). 2026-12-23
+		public void RoundTrip_CollectionWithOnlyIdZeroAndSingleton_PreservesBothKinds()
+		{
+			_provider.AddConfigs(config => config.Id, new List<TestConfig>
+			{
+				new TestConfig { Id = 0, Name = "Keyed zero" }
+			});
+			_provider.AddSingletonConfig(new EnumConfig { Selection = TestEnum.Value2 });
+			var json = _serializer.Serialize(_provider, "36");
+			Assert.AreEqual(1, JObject.Parse(json).Value<int>("FormatVersion"));
+
+			var freshReader = new ConfigsSerializer(SerializationSecurityMode.TrustedOnly);
+			freshReader.RegisterAllowedTypes(new[] { typeof(TestConfig), typeof(EnumConfig) });
+			var restored = freshReader.Deserialize<ConfigsProvider>(json);
+
+			Assert.AreEqual(36UL, restored.Version);
+			Assert.AreEqual("Keyed zero", restored.GetConfig<TestConfig>(0).Name);
+			Assert.IsFalse(restored.TryGetConfig<TestConfig>(out _));
+			Assert.AreEqual(TestEnum.Value2, restored.GetConfig<EnumConfig>().Selection);
+		}
+
+		[TestCase(ConfigKind.Collection)]
+		[TestCase(ConfigKind.Singleton)]
+		// ADMIT: ConfigsSerializer.ReadConfigKinds must require an explicit kind for a legacy container with only ID 0.
+		// RCR: ConfigsSerializer.cs ReadConfigKinds — append `&& pair.Key == typeof(void)` to the legacy
+		// singleton-shape guard → RED for both cases (expected JsonSerializationException, but none was thrown). 2026-12-23
+		public void Deserialize_LegacyIdZero_RequiresExplicitKindAndMigratesWithIt(ConfigKind kind)
+		{
+			_provider.AddSingletonConfig(new TestConfig { Id = 0, Name = "Legacy zero" });
+			var legacy = JObject.Parse(_serializer.Serialize(_provider, "12"));
+			legacy.Remove("FormatVersion");
+			legacy.Remove("ConfigKinds");
+			var json = legacy.ToString(Formatting.None);
+			var freshReader = new ConfigsSerializer(SerializationSecurityMode.TrustedOnly);
+			freshReader.RegisterAllowedTypes(new[] { typeof(TestConfig) });
+
+			Assert.Throws<JsonSerializationException>(() => freshReader.Deserialize<ConfigsProvider>(json));
+
+			var kinds = new Dictionary<Type, ConfigKind> { [typeof(TestConfig)] = kind };
+			var migrated = freshReader.Deserialize<ConfigsProvider>(json, kinds);
+
+			Assert.AreEqual(12UL, migrated.Version);
+			if (kind == ConfigKind.Singleton)
+			{
+				Assert.AreEqual("Legacy zero", migrated.GetConfig<TestConfig>().Name);
+			}
+			else
+			{
+				Assert.IsFalse(migrated.TryGetConfig<TestConfig>(out _));
+				Assert.AreEqual("Legacy zero", migrated.GetConfig<TestConfig>(0).Name);
+			}
 		}
 
 		[Test]
