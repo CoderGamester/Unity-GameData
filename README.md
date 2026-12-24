@@ -27,10 +27,12 @@ Add this released package to `Packages/manifest.json`:
 ```json
 {
   "dependencies": {
-    "com.gamelovers.gamedata": "https://github.com/CoderGamester/Unity-GameData.git#2.0.0"
+    "com.gamelovers.gamedata": "https://github.com/CoderGamester/Unity-GameData.git#master"
   }
 }
 ```
+
+This example follows the release branch. To pin an exact version, replace `master` with a tag from [GitHub Releases](https://github.com/CoderGamester/Unity-GameData/releases).
 
 Unity resolves the package's registry dependencies (`Newtonsoft.Json`, TextMeshPro, and the performance test framework) from its manifest. The latter two are currently included in the resolved graph; do not describe the install as dependency-free.
 
