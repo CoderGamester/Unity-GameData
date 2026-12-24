@@ -29,6 +29,8 @@ Demonstrates `ObservableBatch` to group multiple changes into a single UI refres
 
 ## How to Use
 
+If the project has no TextMeshPro resources yet, choose **Window > TextMeshPro > Import TMP Essential Resources** before entering Play Mode.
+
 1. **Import the sample** and open the `ReactiveUGuiDemo.unity` scene.
 2. **Enter Play Mode** to see the reactive UI in action.
 3. **Interact with the buttons**:

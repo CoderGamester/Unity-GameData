@@ -148,6 +148,8 @@ Tools live under `Tools/GameLovers/Game Data/`, including Config Browser and Obs
 
 Import a sample from Package Manager and read its local README before assuming a migration or UI update happens in one callback; collection changes can produce distinct final callbacks.
 
+If the project has no TextMeshPro resources yet, choose **Window > TextMeshPro > Import TMP Essential Resources** before entering Play Mode in Designer Workflow or Reactive UI Demo (uGUI).
+
 ## Help and changes
 
 Read [CHANGELOG.md](CHANGELOG.md), open an [issue](https://github.com/CoderGamester/Unity-GameData/issues), and contribute through the repository. The package is MIT licensed; see [LICENSE.md](LICENSE.md).
