@@ -7,20 +7,6 @@ using System.Text.RegularExpressions;
 
 namespace GameLovers.GameData
 {
-	// ═══════════════════════════════════════════════════════════════════════════
-	// EDITOR-ONLY: Observable Debug Window Support
-	// ═══════════════════════════════════════════════════════════════════════════
-	// This file implements an internal registry used by the Observable Debugger
-	// window to discover and inspect observable instances without requiring any
-	// manual registration calls in user code.
-	//
-	// Design notes:
-	// - Uses weak references so tracked observables do not leak memory.
-	// - Stores value/subscriber getters as delegates so the debug window can poll
-	//   live data without reflection.
-	// - Compiled out in player builds.
-	// ═══════════════════════════════════════════════════════════════════════════
-
 	/// <summary>
 	/// Static registry used by the Observable Debugger window to discover and inspect observable instances.
 	/// Observables automatically register themselves via the self-registration pattern implemented in each
@@ -28,13 +14,13 @@ namespace GameLovers.GameData
 	/// </summary>
 	/// <remarks>
 	/// <para>Uses weak references so tracked observables do not prevent garbage collection.</para>
-	/// <para>All members are compiled out in player builds via <c>#if UNITY_EDITOR</c>.</para>
+	/// <para>Value and subscriber getters let the debugger read current state without reflection.</para>
 	/// </remarks>
 	public static class ObservableDebugRegistry
 	{
 #if UNITY_EDITOR
 		/// <summary>
-		/// Identity and creation site of a tracked observable. Editor introspection only — see AGENTS.md §4.
+		/// Identity and creation site of a tracked observable.
 		/// </summary>
 		internal readonly struct ObservableDebugInfo
 		{

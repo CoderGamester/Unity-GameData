@@ -526,20 +526,6 @@ namespace GameLovers.GameData
 			return index + 1;
 		}
 
-
-		// ═══════════════════════════════════════════════════════════════════════════
-		// EDITOR-ONLY: Observable Debug Window Support
-		// ═══════════════════════════════════════════════════════════════════════════
-		// This section provides automatic registration of observable instances for
-		// the Observable Debug Window (Tools > Game Data > Observable Debugger).
-		//
-		// Features:
-		// - Zero configuration required from users
-		// - Automatic tracking using weak references (no memory leaks)
-		// - Live value/subscriber inspection via captured getters
-		//
-		// This code is compiled out in builds via #if UNITY_EDITOR.
-		// ═══════════════════════════════════════════════════════════════════════════
 #if UNITY_EDITOR
 		partial void RegisterEditorDebug()
 		{

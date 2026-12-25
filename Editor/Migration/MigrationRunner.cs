@@ -9,7 +9,7 @@ using UnityEngine;
 namespace GameLoversEditor.GameData
 {
 	/// <summary>
-	/// Information about an available migration.
+	/// Describes a migration from one config schema version to another.
 	/// </summary>
 	public readonly struct MigrationInfo
 	{
@@ -31,12 +31,13 @@ namespace GameLoversEditor.GameData
 	}
 
 	/// <summary>
-	/// Result of a migration operation.
+	/// Reports whether a migration run succeeded and how many migrations it applied.
 	/// </summary>
 	public readonly struct MigrationResult
 	{
 		public readonly bool Success;
 		public readonly string Message;
+		/// <summary>Defaults to zero when the count is omitted.</summary>
 		public readonly int MigrationsApplied;
 
 		public MigrationResult(bool success, string message, int migrationsApplied = 0)
@@ -234,11 +235,9 @@ namespace GameLoversEditor.GameData
 
 			try
 			{
-				// Serialize to JSON
 				var json = JsonConvert.SerializeObject(scriptableObject);
 				var jObject = JObject.Parse(json);
 
-				// Apply migrations
 				var count = Migrate(configType, jObject, fromVersion, toVersion);
 
 				if (count == 0)
@@ -246,7 +245,6 @@ namespace GameLoversEditor.GameData
 					return MigrationResult.NoMigrations();
 				}
 
-				// Deserialize back
 				JsonConvert.PopulateObject(jObject.ToString(), scriptableObject);
 
 				return MigrationResult.Ok(count);

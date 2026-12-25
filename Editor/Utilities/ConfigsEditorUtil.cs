@@ -37,8 +37,7 @@ namespace GameLovers.GameData.Editor
 			entries = new List<ConfigEntry>();
 			if (container == null) return false;
 
-			// ConfigsProvider stores Dictionary<int, T> for both singleton and collections.
-			// Use reflection to iterate entries regardless of T.
+			// Both singleton and collection configs use an integer-keyed dictionary.
 			var type = container.GetType();
 			if (!type.IsGenericType || type.GetGenericTypeDefinition() != typeof(Dictionary<,>))
 			{

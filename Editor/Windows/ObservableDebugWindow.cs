@@ -85,8 +85,6 @@ namespace GameLovers.GameData.Editor
 				return;
 			}
 
-			// Use Unity's internal utility to open the file at the specific line
-			// This works like clicking on a console log entry
 			InternalEditorUtility.OpenFileAtLineExternal(filePath, lineNumber);
 		}
 
@@ -95,27 +93,25 @@ namespace GameLovers.GameData.Editor
 			// Strip backtick-number patterns (e.g., `1, `2) from generic names
 			var formattedName = Regex.Replace(s.Name ?? string.Empty, @"`\d+", "");
 
-			// Append source location if available
 			var sourceLocation = s.SourceLocation;
 			if (!string.IsNullOrEmpty(sourceLocation))
 			{
 				return $"{formattedName} ({sourceLocation})";
 			}
 
-			// Fallback to ID if no source location
 			return $"{formattedName}#{s.Id}";
 		}
 
 		private VisualElement BuildToolbar()
 		{
 			var toolbar = new Toolbar();
-			toolbar.style.flexWrap = Wrap.Wrap; // Allow wrapping on small screens
-			toolbar.style.alignItems = Align.Center; // Vertically center all items
+			toolbar.style.flexWrap = Wrap.Wrap;
+			toolbar.style.alignItems = Align.Center;
 
 			_headerLabel = new Label("Observables");
 			_headerLabel.style.unityFontStyleAndWeight = FontStyle.Bold;
 			_headerLabel.style.marginRight = 8;
-			_headerLabel.style.flexShrink = 0; // Don't shrink the count label
+			_headerLabel.style.flexShrink = 0;
 
 			_filterField = new ToolbarSearchField();
 			_filterField.style.flexGrow = 1;
@@ -135,9 +131,9 @@ namespace GameLovers.GameData.Editor
 			}
 
 			_activeOnlyToggle = new Toggle("Active only");
-			_activeOnlyToggle.labelElement.style.minWidth = 0; // Remove fixed label width
+			_activeOnlyToggle.labelElement.style.minWidth = 0;
 			_activeOnlyToggle.style.marginLeft = 4;
-			_activeOnlyToggle.style.alignSelf = Align.Center; // Ensure toggle is centered
+			_activeOnlyToggle.style.alignSelf = Align.Center;
 			_activeOnlyToggle.RegisterValueChangedCallback(_ => RefreshData());
 
 			_refreshButton = new ToolbarButton(RefreshData)

@@ -19,7 +19,7 @@ namespace GameLovers.GameData
 	{
 #if UNITY_EDITOR
 		/// <summary>
-		/// Identity and creation site of a tracked configs provider. Editor introspection only — see AGENTS.md §4.
+		/// Identity and creation site of a tracked configs provider.
 		/// </summary>
 		internal readonly struct ProviderDebugInfo
 		{

@@ -3,7 +3,6 @@
     <Style src="ReactiveToolkitDemo.uss" />
 
     <ui:VisualElement name="gamedata-reactiveui-root" class="root">
-        <!-- LEFT: Title, description, buttons (matching uGUI layout) -->
         <ui:VisualElement class="left-panel">
             <ui:Label text="Reactive UI Demo" class="title" />
             <ui:Label text="Demonstrates reactive data binding with Unity UI elements." class="description" />
@@ -19,17 +18,14 @@
             </ui:VisualElement>
         </ui:VisualElement>
 
-        <!-- RIGHT: Reactive displays (matching uGUI layout) -->
         <ui:VisualElement class="right-panel">
             <ui:VisualElement class="display-card">
-                <!-- Health Section -->
                 <ui:VisualElement class="display-section">
                     <ui:Label text="Health" class="section-header" />
                     <ui:ProgressBar name="healthBar" low-value="0" high-value="100" value="100" class="health-bar" />
                     <ui:Label name="healthLabel" text="Health: 100/100" class="stats-label" />
                 </ui:VisualElement>
 
-                <!-- Stats Section -->
                 <ui:VisualElement class="display-section">
                     <ui:Label text="Stats" class="section-header" />
                     <ui:Label name="baseDamageLabel" text="BaseDamage: 0" class="stats-label" />
@@ -37,7 +33,6 @@
                     <ui:Label name="damageLabel" text="TotalDamage (computed): 0" class="stats-label" />
                 </ui:VisualElement>
 
-                <!-- Inventory Section -->
                 <ui:VisualElement class="display-section">
                     <ui:Label text="Inventory" class="section-header" />
                     <ui:ScrollView name="inventoryList" class="inventory-list" />
