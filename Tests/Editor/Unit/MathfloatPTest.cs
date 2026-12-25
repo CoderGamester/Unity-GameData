@@ -7,7 +7,7 @@ namespace GameLovers.GameData.Tests
 	[TestFixture]
 	public class MathfloatPTest
 	{
-		private const float _epsilon = 0.001f;
+		private const float Epsilon = 0.001f;
 
 		[Test]
 		// ADMIT: MathfloatP.Abs must clear the sign bit of a finite floatP, so Abs(-5) is 5 and NaN passes through untouched.
@@ -156,9 +156,9 @@ namespace GameLovers.GameData.Tests
 		// RCR: MathfloatP.cs Sin - numerator `16.0f` -> `8.0f` -> RED (Sin(pi/2) returns ~0.5, tolerance 0.001).
 		public void Sin_Works()
 		{
-			Assert.AreEqual(0f, (float)MathfloatP.Sin(floatP.Zero), _epsilon);
-			Assert.AreEqual(1f, (float)MathfloatP.Sin((floatP)(Math.PI / 2.0)), _epsilon);
-			Assert.AreEqual(0f, (float)MathfloatP.Sin((floatP)Math.PI), _epsilon);
+			Assert.AreEqual(0f, (float)MathfloatP.Sin(floatP.Zero), Epsilon);
+			Assert.AreEqual(1f, (float)MathfloatP.Sin((floatP)(Math.PI / 2.0)), Epsilon);
+			Assert.AreEqual(0f, (float)MathfloatP.Sin((floatP)Math.PI), Epsilon);
 		}
 
 		[Test]
@@ -166,9 +166,9 @@ namespace GameLovers.GameData.Tests
 		// RCR: MathfloatP.cs Cos - `Sin(x + pi/2)` -> `Sin(x - pi/2)` -> RED (Cos(0) returns -1, expected 1).
 		public void Cos_Works()
 		{
-			Assert.AreEqual(1f, (float)MathfloatP.Cos(floatP.Zero), _epsilon);
-			Assert.AreEqual(0f, (float)MathfloatP.Cos((floatP)(Math.PI / 2.0)), _epsilon);
-			Assert.AreEqual(-1f, (float)MathfloatP.Cos((floatP)Math.PI), _epsilon);
+			Assert.AreEqual(1f, (float)MathfloatP.Cos(floatP.Zero), Epsilon);
+			Assert.AreEqual(0f, (float)MathfloatP.Cos((floatP)(Math.PI / 2.0)), Epsilon);
+			Assert.AreEqual(-1f, (float)MathfloatP.Cos((floatP)Math.PI), Epsilon);
 		}
 
 		[Test]
@@ -176,8 +176,8 @@ namespace GameLovers.GameData.Tests
 		// RCR: MathfloatP.cs Tan - `Sin(x) / Cos(x)` -> `Cos(x) / Sin(x)` -> RED (Tan(0) returns Infinity, expected 0).
 		public void Tan_Works()
 		{
-			Assert.AreEqual(0f, (float)MathfloatP.Tan(floatP.Zero), _epsilon);
-			Assert.AreEqual(1f, (float)MathfloatP.Tan((floatP)(Math.PI / 4.0)), _epsilon);
+			Assert.AreEqual(0f, (float)MathfloatP.Tan(floatP.Zero), Epsilon);
+			Assert.AreEqual(1f, (float)MathfloatP.Tan((floatP)(Math.PI / 4.0)), Epsilon);
 		}
 
 		[Test]
@@ -208,7 +208,7 @@ namespace GameLovers.GameData.Tests
 		[TestCase(-2f, 4f)]
 		public void Pow2_KnownInputs_ReturnsSquare(float input, float expected)
 		{
-			Assert.AreEqual(expected, (float)MathfloatP.Pow2((floatP)input), _epsilon);
+			Assert.AreEqual(expected, (float)MathfloatP.Pow2((floatP)input), Epsilon);
 		}
 
 		[Test]
@@ -216,8 +216,8 @@ namespace GameLovers.GameData.Tests
 		// RCR: MathfloatP.cs Exp - `ScaleB(y, k)` -> `ScaleB(y, -k)` -> RED (Exp(1) returns ~0.68, expected e).
 		public void Exp_Works()
 		{
-			Assert.AreEqual(1f, (float)MathfloatP.Exp(floatP.Zero), _epsilon);
-			Assert.AreEqual((float)Math.E, (float)MathfloatP.Exp(floatP.One), _epsilon);
+			Assert.AreEqual(1f, (float)MathfloatP.Exp(floatP.Zero), Epsilon);
+			Assert.AreEqual((float)Math.E, (float)MathfloatP.Exp(floatP.One), Epsilon);
 		}
 
 		[Test]
@@ -225,8 +225,8 @@ namespace GameLovers.GameData.Tests
 		// RCR: MathfloatP.cs Log - `ix == 0x3f800000` branch `return floatP.Zero;` -> `return floatP.One;` -> RED (Log(1) returns 1).
 		public void Log_Works()
 		{
-			Assert.AreEqual(0f, (float)MathfloatP.Log(floatP.One), _epsilon);
-			Assert.AreEqual(1f, (float)MathfloatP.Log((floatP)Math.E), _epsilon);
+			Assert.AreEqual(0f, (float)MathfloatP.Log(floatP.One), Epsilon);
+			Assert.AreEqual(1f, (float)MathfloatP.Log((floatP)Math.E), Epsilon);
 		}
 
 		[Test]
@@ -325,7 +325,7 @@ namespace GameLovers.GameData.Tests
 		// RCR: MathfloatP.cs Sin - mirror `2pi - x` -> `pi - x` -> RED (Sin(3pi/2) returns ~0.5, expected -1).
 		public void Sin_3PiOver2_ReturnsMinusOne()
 		{
-			Assert.AreEqual(-1f, (float)MathfloatP.Sin((floatP)(3 * Math.PI / 2.0)), _epsilon);
+			Assert.AreEqual(-1f, (float)MathfloatP.Sin((floatP)(3 * Math.PI / 2.0)), Epsilon);
 		}
 
 		[Test]
@@ -333,9 +333,9 @@ namespace GameLovers.GameData.Tests
 		// RCR: MathfloatP.cs Asin - `pi/2 - Acos(x)` -> `pi/2 + Acos(x)` -> RED (Asin(0) returns pi, expected 0).
 		public void Asin_Works()
 		{
-			Assert.AreEqual(0f, (float)MathfloatP.Asin(floatP.Zero), _epsilon);
-			Assert.AreEqual((float)(Math.PI / 2), (float)MathfloatP.Asin(floatP.One), _epsilon);
-			Assert.AreEqual((float)(-Math.PI / 2), (float)MathfloatP.Asin(floatP.MinusOne), _epsilon);
+			Assert.AreEqual(0f, (float)MathfloatP.Asin(floatP.Zero), Epsilon);
+			Assert.AreEqual((float)(Math.PI / 2), (float)MathfloatP.Asin(floatP.One), Epsilon);
+			Assert.AreEqual((float)(-Math.PI / 2), (float)MathfloatP.Asin(floatP.MinusOne), Epsilon);
 		}
 
 		[Test]
@@ -343,9 +343,9 @@ namespace GameLovers.GameData.Tests
 		// RCR: MathfloatP.cs Acos - `|x| == 1` positive branch `return floatP.Zero;` -> `return floatP.One;` -> RED (Acos(1) returns 1).
 		public void Acos_Works()
 		{
-			Assert.AreEqual((float)(Math.PI / 2), (float)MathfloatP.Acos(floatP.Zero), _epsilon);
-			Assert.AreEqual(0f, (float)MathfloatP.Acos(floatP.One), _epsilon);
-			Assert.AreEqual((float)Math.PI, (float)MathfloatP.Acos(floatP.MinusOne), _epsilon);
+			Assert.AreEqual((float)(Math.PI / 2), (float)MathfloatP.Acos(floatP.Zero), Epsilon);
+			Assert.AreEqual(0f, (float)MathfloatP.Acos(floatP.One), Epsilon);
+			Assert.AreEqual((float)Math.PI, (float)MathfloatP.Acos(floatP.MinusOne), Epsilon);
 		}
 
 		[Test]
@@ -353,8 +353,8 @@ namespace GameLovers.GameData.Tests
 		// RCR: MathfloatP.cs Atan - `ATAN_HI[id]` -> `ATAN_HI[0]` -> RED (Atan(1) returns ~0.464, expected pi/4).
 		public void Atan_Works()
 		{
-			Assert.AreEqual(0f, (float)MathfloatP.Atan(floatP.Zero), _epsilon);
-			Assert.AreEqual((float)(Math.PI / 4), (float)MathfloatP.Atan(floatP.One), _epsilon);
+			Assert.AreEqual(0f, (float)MathfloatP.Atan(floatP.Zero), Epsilon);
+			Assert.AreEqual((float)(Math.PI / 4), (float)MathfloatP.Atan(floatP.One), Epsilon);
 		}
 
 		[Test]
@@ -364,16 +364,16 @@ namespace GameLovers.GameData.Tests
 		{
 			// Quadrant 1
 			var q1 = MathfloatP.Atan2((floatP)1f, (floatP)1f);
-			Assert.AreEqual((float)(Math.PI / 4), (float)q1, _epsilon);
+			Assert.AreEqual((float)(Math.PI / 4), (float)q1, Epsilon);
 			// Quadrant 2
 			var q2 = MathfloatP.Atan2((floatP)1f, (floatP)(-1f));
-			Assert.AreEqual((float)(3 * Math.PI / 4), (float)q2, _epsilon);
+			Assert.AreEqual((float)(3 * Math.PI / 4), (float)q2, Epsilon);
 			// Quadrant 3
 			var q3 = MathfloatP.Atan2((floatP)(-1f), (floatP)(-1f));
-			Assert.AreEqual((float)(-3 * Math.PI / 4), (float)q3, _epsilon);
+			Assert.AreEqual((float)(-3 * Math.PI / 4), (float)q3, Epsilon);
 			// Quadrant 4
 			var q4 = MathfloatP.Atan2((floatP)(-1f), (floatP)1f);
-			Assert.AreEqual((float)(-Math.PI / 4), (float)q4, _epsilon);
+			Assert.AreEqual((float)(-Math.PI / 4), (float)q4, Epsilon);
 		}
 
 		[Test]
@@ -382,13 +382,13 @@ namespace GameLovers.GameData.Tests
 		public void Atan2_OnAxes()
 		{
 			// Positive X axis
-			Assert.AreEqual(0f, (float)MathfloatP.Atan2(floatP.Zero, floatP.One), _epsilon);
+			Assert.AreEqual(0f, (float)MathfloatP.Atan2(floatP.Zero, floatP.One), Epsilon);
 			// Positive Y axis
-			Assert.AreEqual((float)(Math.PI / 2), (float)MathfloatP.Atan2(floatP.One, floatP.Zero), _epsilon);
+			Assert.AreEqual((float)(Math.PI / 2), (float)MathfloatP.Atan2(floatP.One, floatP.Zero), Epsilon);
 			// Negative X axis
-			Assert.AreEqual((float)Math.PI, (float)MathfloatP.Atan2(floatP.Zero, floatP.MinusOne), _epsilon);
+			Assert.AreEqual((float)Math.PI, (float)MathfloatP.Atan2(floatP.Zero, floatP.MinusOne), Epsilon);
 			// Negative Y axis
-			Assert.AreEqual((float)(-Math.PI / 2), (float)MathfloatP.Atan2(floatP.MinusOne, floatP.Zero), _epsilon);
+			Assert.AreEqual((float)(-Math.PI / 2), (float)MathfloatP.Atan2(floatP.MinusOne, floatP.Zero), Epsilon);
 		}
 
 		#endregion
@@ -433,9 +433,9 @@ namespace GameLovers.GameData.Tests
 		// RCR: MathfloatP.cs Log2 - `Log(x, 2)` -> `Log(x, 3)` -> RED (Log2(2) returns ~0.63, expected 1).
 		public void Log2_Works()
 		{
-			Assert.AreEqual(1f, (float)MathfloatP.Log2((floatP)2f), _epsilon);
-			Assert.AreEqual(2f, (float)MathfloatP.Log2((floatP)4f), _epsilon);
-			Assert.AreEqual(3f, (float)MathfloatP.Log2((floatP)8f), _epsilon);
+			Assert.AreEqual(1f, (float)MathfloatP.Log2((floatP)2f), Epsilon);
+			Assert.AreEqual(2f, (float)MathfloatP.Log2((floatP)4f), Epsilon);
+			Assert.AreEqual(3f, (float)MathfloatP.Log2((floatP)8f), Epsilon);
 		}
 
 		[Test]
@@ -443,9 +443,9 @@ namespace GameLovers.GameData.Tests
 		// RCR: MathfloatP.cs Log10 - `Log(x, 10)` -> `Log(x, 100)` -> RED (Log10(10) returns 0.5, expected 1).
 		public void Log10_Works()
 		{
-			Assert.AreEqual(1f, (float)MathfloatP.Log10((floatP)10f), _epsilon);
-			Assert.AreEqual(2f, (float)MathfloatP.Log10((floatP)100f), _epsilon);
-			Assert.AreEqual(3f, (float)MathfloatP.Log10((floatP)1000f), _epsilon);
+			Assert.AreEqual(1f, (float)MathfloatP.Log10((floatP)10f), Epsilon);
+			Assert.AreEqual(2f, (float)MathfloatP.Log10((floatP)100f), Epsilon);
+			Assert.AreEqual(3f, (float)MathfloatP.Log10((floatP)1000f), Epsilon);
 		}
 
 		[Test]
@@ -506,10 +506,10 @@ namespace GameLovers.GameData.Tests
 		public void LerpAngle_Works()
 		{
 			// 0 to 90 degrees at 0.5
-			Assert.AreEqual(45f, (float)MathfloatP.LerpAngle((floatP)0f, (floatP)90f, (floatP)0.5f), _epsilon);
+			Assert.AreEqual(45f, (float)MathfloatP.LerpAngle((floatP)0f, (floatP)90f, (floatP)0.5f), Epsilon);
 			// Wrapping across 360: LerpAngle takes the shortest path but doesn't normalize the result
 			// delta = DeltaAngle(350, 20) = 30 (shortest path), result = 350 + 30 * 0.5 = 365
-			Assert.AreEqual(365f, (float)MathfloatP.LerpAngle((floatP)350f, (floatP)20f, (floatP)0.5f), _epsilon);
+			Assert.AreEqual(365f, (float)MathfloatP.LerpAngle((floatP)350f, (floatP)20f, (floatP)0.5f), Epsilon);
 		}
 
 		[Test]
@@ -517,8 +517,8 @@ namespace GameLovers.GameData.Tests
 		// RCR: MathfloatP.cs MoveTowardsAngle - `current + delta` -> `current - delta` -> RED (0->10 by 5 returns -5).
 		public void MoveTowardsAngle_Works()
 		{
-			Assert.AreEqual(5f, (float)MathfloatP.MoveTowardsAngle((floatP)0f, (floatP)10f, (floatP)5f), _epsilon);
-			Assert.AreEqual(10f, (float)MathfloatP.MoveTowardsAngle((floatP)0f, (floatP)10f, (floatP)15f), _epsilon);
+			Assert.AreEqual(5f, (float)MathfloatP.MoveTowardsAngle((floatP)0f, (floatP)10f, (floatP)5f), Epsilon);
+			Assert.AreEqual(10f, (float)MathfloatP.MoveTowardsAngle((floatP)0f, (floatP)10f, (floatP)15f), Epsilon);
 		}
 
 		[Test]
@@ -687,12 +687,12 @@ namespace GameLovers.GameData.Tests
 			// 7 / 3 = 2 remainder 1
 			MathfloatP.DivRem((floatP)7f, (floatP)3f, out var rem, out var quo);
 			Assert.AreEqual(2, quo);
-			Assert.AreEqual(1f, (float)rem, _epsilon);
+			Assert.AreEqual(1f, (float)rem, Epsilon);
 
 			// x = 0: remainder = x, quotient = 0
 			MathfloatP.DivRem(floatP.Zero, (floatP)3f, out var rem0, out var quo0);
 			Assert.AreEqual(0, quo0);
-			Assert.AreEqual(0f, (float)rem0, _epsilon);
+			Assert.AreEqual(0f, (float)rem0, Epsilon);
 
 			// y = 0: NaN remainder, quotient = 0
 			MathfloatP.DivRem((floatP)5f, floatP.Zero, out var remNaN, out var quoNaN);
@@ -706,7 +706,7 @@ namespace GameLovers.GameData.Tests
 		public void IEEERemainder_KnownPair_MatchesDivRemRemainder()
 		{
 			var rem = MathfloatP.IEEERemainder((floatP)7f, (floatP)3f);
-			Assert.AreEqual(1f, (float)rem, _epsilon);
+			Assert.AreEqual(1f, (float)rem, Epsilon);
 
 			MathfloatP.DivRem((floatP)7f, (floatP)3f, out var divRemRem, out _);
 			Assert.AreEqual(divRemRem.RawValue, rem.RawValue);
@@ -717,8 +717,8 @@ namespace GameLovers.GameData.Tests
 		// RCR: MathfloatP.cs Mod - in-loop exact-division `return floatP.Zero;` -> `return floatP.One;` -> RED (Mod(10,5) returns 1).
 		public void Mod_KnownPair_ReturnsExpectedRemainder()
 		{
-			Assert.AreEqual(1f, (float)MathfloatP.Mod((floatP)10f, (floatP)3f), _epsilon);
-			Assert.AreEqual(0f, (float)MathfloatP.Mod((floatP)10f, (floatP)5f), _epsilon);
+			Assert.AreEqual(1f, (float)MathfloatP.Mod((floatP)10f, (floatP)3f), Epsilon);
+			Assert.AreEqual(0f, (float)MathfloatP.Mod((floatP)10f, (floatP)5f), Epsilon);
 
 			// |x| < |y|: returns x unchanged
 			Assert.AreEqual(((floatP)2f).RawValue, MathfloatP.Mod((floatP)2f, (floatP)5f).RawValue);
