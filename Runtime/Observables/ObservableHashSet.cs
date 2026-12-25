@@ -73,7 +73,7 @@ namespace GameLovers.GameData
 		private bool _isBatching;
 
 		// Declared as a partial method so calls are compiled out in player builds.
-		partial void EditorDebug_Register();
+		partial void RegisterEditorDebug();
 
 		/// <inheritdoc />
 		public int Count
@@ -88,19 +88,19 @@ namespace GameLovers.GameData
 		public ObservableHashSet()
 		{
 			_hashSet = new HashSet<T>();
-			EditorDebug_Register();
+			RegisterEditorDebug();
 		}
 
 		public ObservableHashSet(IEnumerable<T> collection)
 		{
 			_hashSet = new HashSet<T>(collection);
-			EditorDebug_Register();
+			RegisterEditorDebug();
 		}
 
 		public ObservableHashSet(IEqualityComparer<T> comparer)
 		{
 			_hashSet = new HashSet<T>(comparer);
-			EditorDebug_Register();
+			RegisterEditorDebug();
 		}
 
 		/// <inheritdoc />
@@ -270,7 +270,7 @@ namespace GameLovers.GameData
 		// This code is compiled out in builds via #if UNITY_EDITOR.
 		// ═══════════════════════════════════════════════════════════════════════════
 #if UNITY_EDITOR
-		partial void EditorDebug_Register()
+		partial void RegisterEditorDebug()
 		{
 			ObservableDebugRegistry.Register(
 				instance: this,

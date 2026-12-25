@@ -134,7 +134,7 @@ namespace GameLovers.GameData
 		private bool _isBatching;
 
 		// Declared as a partial method so calls are compiled out in player builds.
-		partial void EditorDebug_Register();
+		partial void RegisterEditorDebug();
 
 		/// <inheritdoc />
 		public int Count
@@ -195,14 +195,14 @@ namespace GameLovers.GameData
 
 		private ObservableDictionary()
 		{
-			EditorDebug_Register();
+			RegisterEditorDebug();
 		}
 
 		public ObservableDictionary(IDictionary<TKey, TValue> dictionary)
 		{
 			Dictionary = dictionary;
 			ObservableUpdateFlag = ObservableUpdateFlag.KeyUpdateOnly;
-			EditorDebug_Register();
+			RegisterEditorDebug();
 		}
 
 		/// <summary>
@@ -541,7 +541,7 @@ namespace GameLovers.GameData
 		// This code is compiled out in builds via #if UNITY_EDITOR.
 		// ═══════════════════════════════════════════════════════════════════════════
 #if UNITY_EDITOR
-		partial void EditorDebug_Register()
+		partial void RegisterEditorDebug()
 		{
 			ObservableDebugRegistry.Register(
 				instance: this,

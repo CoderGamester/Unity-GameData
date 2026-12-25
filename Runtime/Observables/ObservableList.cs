@@ -104,7 +104,7 @@ namespace GameLovers.GameData
 		private bool _isBatching;
 
 		// Declared as a partial method so calls are compiled out in player builds.
-		partial void EditorDebug_Register();
+		partial void RegisterEditorDebug();
 
 		/// <inheritdoc cref="IObservableList{T}.this" />
 		public T this[int index]
@@ -153,13 +153,13 @@ namespace GameLovers.GameData
 
 		protected ObservableList()
 		{
-			EditorDebug_Register();
+			RegisterEditorDebug();
 		}
 
 		public ObservableList(IList<T> list)
 		{
 			List = list as List<T> ?? list.ToList();
-			EditorDebug_Register();
+			RegisterEditorDebug();
 		}
 
 		/// <inheritdoc />
@@ -421,7 +421,7 @@ namespace GameLovers.GameData
 		// This code is compiled out in builds via #if UNITY_EDITOR.
 		// ═══════════════════════════════════════════════════════════════════════════
 #if UNITY_EDITOR
-		partial void EditorDebug_Register()
+		partial void RegisterEditorDebug()
 		{
 			ObservableDebugRegistry.Register(
 				instance: this,
