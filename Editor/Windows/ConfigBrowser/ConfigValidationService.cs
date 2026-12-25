@@ -12,8 +12,6 @@ namespace GameLovers.GameData.Editor
 	/// </summary>
 	internal static class ConfigValidationService
 	{
-		private const int SingleConfigId = 0;
-
 		/// <summary>
 		/// Validates every config entry in the given <paramref name="provider"/> and returns
 		/// the collected list of <see cref="ValidationErrorInfo"/> errors.
@@ -30,9 +28,12 @@ namespace GameLovers.GameData.Editor
 					continue;
 				}
 
+				var kind = ConfigsEditorUtil.GetConfigKind(provider, kv.Key, kv.Value);
 				for (int i = 0; i < entries.Count; i++)
 				{
-					ValidateObject(kv.Key, entries[i].Id, entries[i].Value, errors);
+					var entry = entries[i];
+					var key = new ConfigEntryKey(kv.Key, entry.Id, kind);
+					ValidateObject(key.Type, key.ReportedId, entry.Value, errors);
 				}
 			}
 
@@ -47,11 +48,11 @@ namespace GameLovers.GameData.Editor
 		{
 			var errors = new List<ValidationErrorInfo>();
 			if (!selection.IsValid) return errors;
-			ValidateObject(selection.ConfigType, selection.ConfigId, selection.Value, errors);
+			ValidateObject(selection.Key.Type, selection.Key.ReportedId, selection.Value, errors);
 			return errors;
 		}
 
-		private static void ValidateObject(Type configType, int configId, object instance, List<ValidationErrorInfo> errors)
+		private static void ValidateObject(Type configType, int? configId, object instance, List<ValidationErrorInfo> errors)
 		{
 			if (instance == null) return;
 
@@ -69,7 +70,7 @@ namespace GameLovers.GameData.Editor
 			}
 		}
 
-		private static void AddValidationErrors(Type configType, int configId, string memberName, object[] attrs, object value, List<ValidationErrorInfo> errors)
+		private static void AddValidationErrors(Type configType, int? configId, string memberName, object[] attrs, object value, List<ValidationErrorInfo> errors)
 		{
 			for (int i = 0; i < attrs.Length; i++)
 			{
@@ -77,7 +78,7 @@ namespace GameLovers.GameData.Editor
 				{
 					if (!validationAttribute.IsValid(value, out var message))
 					{
-						errors.Add(new ValidationErrorInfo(configType.Name, configId == SingleConfigId ? null : configId, memberName, message));
+						errors.Add(new ValidationErrorInfo(configType.Name, configId, memberName, message));
 					}
 				}
 			}

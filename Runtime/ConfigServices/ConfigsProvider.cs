@@ -25,6 +25,8 @@ namespace GameLovers.GameData
 		
 		private readonly IDictionary<Type, IEnumerable> _configs = new Dictionary<Type, IEnumerable>();
 
+		internal ulong ContentRevision { get; private set; }
+
 		public ConfigsProvider()
 		{
 #if UNITY_EDITOR
@@ -98,6 +100,7 @@ namespace GameLovers.GameData
 		{
 			_configs.Add(typeof(T), new Dictionary<int, T> {{ SingleConfigId, config }});
 			_singletons.Add(typeof(T));
+			ContentRevision++;
 		}
 
 		/// <inheritdoc />
@@ -121,6 +124,7 @@ namespace GameLovers.GameData
 			}
 
 			_configs.Add(typeof(T), dictionary);
+			ContentRevision++;
 		}
 		
 		/// <inheritdoc />
@@ -192,6 +196,11 @@ namespace GameLovers.GameData
 				{
 					_singletons.Remove(pair.Key);
 				}
+			}
+
+			if (resolved.Count != 0)
+			{
+				ContentRevision++;
 			}
 		}
 

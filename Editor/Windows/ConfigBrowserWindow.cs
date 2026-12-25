@@ -16,17 +16,13 @@ namespace GameLovers.GameData.Editor
 	/// </remarks>
 	public sealed class ConfigBrowserWindow : EditorWindow
 	{
-		private const int SingleConfigId = 0;
-
 		private ConfigBrowserView _view;
 		private ProviderMenuController _providerMenuController;
 
-		// Change detection: track provider data fingerprint to auto-refresh when data changes.
-		private int _lastConfigTypeCount = -1;
-		private int _lastTotalConfigCount = -1;
+		private (ulong Revision, int TypeCount, int TotalCount)? _renderedContent;
 
 		private ValidationFilter _validationFilter = ValidationFilter.All();
-		private ConfigSelection _selection;
+		private ConfigEntryKey _selectedEntry;
 
 		/// <summary>
 		/// Opens the Config Browser window.
@@ -81,8 +77,6 @@ namespace GameLovers.GameData.Editor
 			if (state == PlayModeStateChange.ExitingEditMode || state == PlayModeStateChange.ExitingPlayMode)
 			{
 				_providerMenuController?.ClearSelection();
-				_lastConfigTypeCount = -1;
-				_lastTotalConfigCount = -1;
 
 				if (isGuiInitialized)
 				{
@@ -102,8 +96,6 @@ namespace GameLovers.GameData.Editor
 
 		private void OnProviderChanged()
 		{
-			_lastConfigTypeCount = -1;
-			_lastTotalConfigCount = -1;
 			if (_view != null && _view.IsInitialized)
 			{
 				RefreshAll();
@@ -114,18 +106,26 @@ namespace GameLovers.GameData.Editor
 		{
 			_providerMenuController.RefreshSnapshots();
 
-			// Detect data changes within the current provider and refresh tree if needed.
-			var provider = _providerMenuController.Provider;
-			if (provider != null)
+			if (GetContentStamp(_providerMenuController.Provider) != _renderedContent)
 			{
-				var (typeCount, totalCount) = ConfigsEditorUtil.ComputeConfigCounts(provider);
-				if (typeCount != _lastConfigTypeCount || totalCount != _lastTotalConfigCount)
-				{
-					_lastConfigTypeCount = typeCount;
-					_lastTotalConfigCount = totalCount;
-					RefreshTree();
-				}
+				RefreshTree();
 			}
+		}
+
+		private static (ulong Revision, int TypeCount, int TotalCount)? GetContentStamp(IConfigsProvider provider)
+		{
+			if (provider is ConfigsProvider configsProvider)
+			{
+				return (configsProvider.ContentRevision, 0, 0);
+			}
+
+			if (provider == null)
+			{
+				return null;
+			}
+
+			var (typeCount, totalCount) = ConfigsEditorUtil.ComputeConfigCounts(provider);
+			return (0, typeCount, totalCount);
 		}
 
 		private void SetActiveTab(bool isBrowse)
@@ -141,9 +141,7 @@ namespace GameLovers.GameData.Editor
 
 		private void RefreshAll()
 		{
-			_selection = ConfigSelection.None();
-			_view.SetSelection(_selection, "No selection", string.Empty);
-
+			_selectedEntry = default;
 			RefreshTree();
 			_view.SetValidationResults(new List<ValidationErrorInfo>(), _validationFilter, _providerMenuController.Provider != null);
 			RefreshMigrationsVisibility();
@@ -158,22 +156,41 @@ namespace GameLovers.GameData.Editor
 
 		private void RefreshTree()
 		{
-			var items = ConfigTreeBuilder.BuildTreeItems(_providerMenuController.Provider, _view.SearchText);
-			_view.SetTreeItems(items);
+			var provider = _providerMenuController.Provider;
+			var items = ConfigTreeBuilder.BuildTreeItems(provider, _view.SearchText);
+			var key = _selectedEntry;
+			var itemId = key.IsValid
+				? ConfigTreeBuilder.FindTreeItemIdForEntry(items, key.Type, key.Id, key.Kind)
+				: null;
+
+			_renderedContent = GetContentStamp(provider);
+			if (!itemId.HasValue)
+			{
+				_selectedEntry = default;
+			}
+
+			_view.SetTreeItems(items, itemId);
+			RefreshSelection();
 		}
 
 		private void OnTreeSelectionChanged(IEnumerable<object> selected)
 		{
-			var first = selected.FirstOrDefault();
-			if (first is not ConfigNode node || node.Kind != ConfigNodeKind.Entry)
+			_selectedEntry = selected.FirstOrDefault() is ConfigNode node && node.Kind == ConfigNodeKind.Entry
+				? node.Key
+				: default;
+			RefreshSelection();
+		}
+
+		private void RefreshSelection()
+		{
+			var selection = ConfigsEditorUtil.ResolveSelection(_providerMenuController.Provider, _selectedEntry);
+			if (!selection.IsValid)
 			{
-				_selection = ConfigSelection.None();
-				_view.SetSelection(_selection, "No selection", string.Empty);
+				_view.SetSelection(default, string.Empty, string.Empty);
 				return;
 			}
 
-			_selection = new ConfigSelection(node.ConfigType, node.ConfigId, node.Value);
-			_view.SetSelection(_selection, node.DisplayName, ConfigExportService.ToJson(node.Value));
+			_view.SetSelection(selection, selection.Key.DisplayName, ConfigExportService.ToJson(selection.Value));
 		}
 
 		private void OnValidateAllRequested()
@@ -185,10 +202,15 @@ namespace GameLovers.GameData.Editor
 
 		private void OnValidateSelectedRequested()
 		{
-			if (!_selection.IsValid || _providerMenuController.Provider == null) return;
-			_validationFilter = ValidationFilter.Single(_selection.ConfigType, _selection.ConfigId);
-			var errors = ConfigValidationService.ValidateSingle(_selection);
-			_view.SetValidationResults(errors, _validationFilter, _providerMenuController.Provider != null);
+			var selection = ConfigsEditorUtil.ResolveSelection(_providerMenuController.Provider, _selectedEntry);
+			if (!selection.IsValid)
+			{
+				return;
+			}
+
+			_validationFilter = ValidationFilter.Single(selection.Key.Type, selection.Key.Id);
+			var errors = ConfigValidationService.ValidateSingle(selection);
+			_view.SetValidationResults(errors, _validationFilter, true);
 		}
 
 		private void OnClearValidationFilterRequested()
@@ -206,13 +228,12 @@ namespace GameLovers.GameData.Editor
 			var targetType = provider.GetAllConfigs().Keys.FirstOrDefault(t => t.Name == configTypeName);
 			if (targetType == null) return;
 
-			// Rebuild tree item data so we can search it deterministically.
 			var roots = ConfigTreeBuilder.BuildTreeItems(provider, _view.SearchText);
-			_view.SetTreeItems(roots);
-
-			var itemId = ConfigTreeBuilder.FindTreeItemIdForEntry(roots, targetType, configId ?? SingleConfigId);
+			var kind = configId.HasValue ? ConfigKind.Collection : ConfigKind.Singleton;
+			var itemId = ConfigTreeBuilder.FindTreeItemIdForEntry(roots, targetType, configId.GetValueOrDefault(), kind);
 			if (itemId.HasValue)
 			{
+				_view.SetTreeItems(roots);
 				_view.SelectTreeItem(itemId.Value);
 			}
 		}
@@ -239,18 +260,18 @@ namespace GameLovers.GameData.Editor
 
 		private void ExportSelectedJson()
 		{
-			if (!_selection.IsValid)
+			var selection = ConfigsEditorUtil.ResolveSelection(_providerMenuController.Provider, _selectedEntry);
+			if (!selection.IsValid)
 			{
 				EditorUtility.DisplayDialog("Export JSON", "No config selected.", "OK");
 				return;
 			}
 
-			var typeName = _selection.ConfigType.Name;
-			var configId = _selection.ConfigId;
-			var isSingleton = configId == SingleConfigId;
-			var fileName = isSingleton ? $"{typeName}.json" : $"{typeName}_{configId}.json";
+			var key = selection.Key;
+			var typeName = key.Type.Name;
+			var fileName = key.IsSingleton ? $"{typeName}.json" : $"{typeName}_{key.Id}.json";
 
-			var json = ConfigExportService.ToJson(_selection.Value);
+			var json = ConfigExportService.ToJson(selection.Value);
 			var path = EditorUtility.SaveFilePanel("Export Config JSON", Application.dataPath, fileName, "json");
 			if (string.IsNullOrWhiteSpace(path))
 			{

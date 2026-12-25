@@ -54,6 +54,22 @@ namespace GameLovers.GameData.Tests
 		}
 
 		[Test]
+		// ADMIT: ConfigValidationService must report the actual ID of a keyed config, including ID 0.
+		// RCR: ConfigValidationService.cs ValidateAll — restore treating ID 0 as singleton regardless of kind
+		// → RED (the three errors failed the all-zero ID assertion). 2026-12-25
+		public void ValidateAll_KeyedCollectionWithIdZero_ReportsZeroAsConfigId()
+		{
+			var provider = new ConfigsProvider();
+			var invalid = new MockValidatableConfigBuilder().Invalid().Build();
+			provider.AddConfigs(_ => 0, new List<MockValidatableConfig> { invalid });
+
+			var errors = ConfigValidationService.ValidateAll(provider);
+
+			Assert.AreEqual(3, errors.Count);
+			Assert.IsTrue(errors.All(error => error.ConfigId == 0));
+		}
+
+		[Test]
 		// ADMIT: ConfigValidationService.ValidateSingle must validate a well-formed ConfigSelection rather than
 		// bailing out through the IsValid guard.
 		// RCR: ConfigValidationService.cs ValidateSingle — make the `!selection.IsValid` guard unconditional

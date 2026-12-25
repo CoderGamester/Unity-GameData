@@ -22,33 +22,28 @@ namespace GameLovers.GameData
 			set => _configs = value;
 		}
 
-		/// <summary>
-		/// Provides the configs as a read-only dictionary for efficient lookup operations.
-		/// </summary>
-		public IReadOnlyDictionary<TId, TAsset> ConfigsDictionary { get; private set; }
+		/// <summary>Builds a read-only lookup of the current list. Reuse the snapshot for multiple queries.</summary>
+		public IReadOnlyDictionary<TId, TAsset> ConfigsDictionary =>
+			new ReadOnlyDictionary<TId, TAsset>(BuildLookup(logDuplicates: false));
 
 		/// <inheritdoc />
-		public void OnBeforeSerialize()
-		{
-			// Unity serialization handles the list format automatically
-			// No conversion needed before serialization
-		}
+		public void OnBeforeSerialize() {}
 
 		/// <inheritdoc />
-		public virtual void OnAfterDeserialize()
-		{
-			// Convert the serialized list to a dictionary for efficient lookups
-			var dictionary = new Dictionary<TId, TAsset>();
+		public virtual void OnAfterDeserialize() => BuildLookup(logDuplicates: true);
 
-			foreach (var config in Configs)
+		private Dictionary<TId, TAsset> BuildLookup(bool logDuplicates)
+		{
+			var dictionary = new Dictionary<TId, TAsset>(_configs.Count);
+			foreach (var entry in _configs)
 			{
-				if (!dictionary.TryAdd(config.Key, config.Value))
+				if (!dictionary.TryAdd(entry.Key, entry.Value) && logDuplicates)
 				{
-					Debug.LogError($"Duplicate key '{config.Key}' found in {GetType().Name}. Skipping.");
+					Debug.LogError($"Duplicate key '{entry.Key}' found in {GetType().Name}. Skipping.");
 				}
 			}
 
-			ConfigsDictionary = new ReadOnlyDictionary<TId, TAsset>(dictionary);
+			return dictionary;
 		}
 	}
 }
