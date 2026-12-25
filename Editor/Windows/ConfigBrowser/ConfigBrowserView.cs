@@ -38,23 +38,16 @@ namespace GameLovers.GameData.Editor
 		private Button _clearValidationFilterButton;
 		private ScrollView _validationList;
 
-		/// <summary>Raised as the user edits the search box.</summary>
 		public event Action<string> SearchChanged;
-		/// <summary>Raised by the validate-all button.</summary>
 		public event Action ValidateAllRequested;
-		/// <summary>Raised by the export-all button.</summary>
 		public event Action ExportAllRequested;
-		/// <summary>Raised by the validate-selection button.</summary>
 		public event Action ValidateSelectedRequested;
-		/// <summary>Raised by the export-selection button.</summary>
 		public event Action ExportSelectedRequested;
-		/// <summary>Raised when the user clears the validation filter.</summary>
 		public event Action ClearValidationFilterRequested;
 		/// <summary>Raised with the newly selected config nodes.</summary>
 		public event Action<IEnumerable<object>> TreeSelectionChanged;
 		/// <summary>Raised with the config name and optional row index of a clicked validation error.</summary>
 		public event Action<string, int?> ValidationRowClicked;
-		/// <summary>Raised when the user switches tab.</summary>
 		public event Action<bool> TabChanged;
 
 		public ConfigBrowserView(VisualElement root)
@@ -65,22 +58,13 @@ namespace GameLovers.GameData.Editor
 		/// <summary>Returns true after <see cref="Build"/> has completed.</summary>
 		public bool IsInitialized => _detailsHeader != null;
 
-		/// <summary>The top-level toolbar element.</summary>
 		public Toolbar Toolbar => _toolbar;
-		/// <summary>The provider selection dropdown menu in the toolbar.</summary>
 		public ToolbarMenu ProviderMenu => _providerMenu;
-		/// <summary>Root container for the Browse tab content.</summary>
 		public VisualElement BrowseRoot => _browseRoot;
-		/// <summary>Root container for the Migrations tab content.</summary>
 		public VisualElement MigrationsRoot => _migrationsRoot;
-		/// <summary>The embedded <see cref="MigrationPanelElement"/> inside the Migrations tab.</summary>
 		public MigrationPanelElement MigrationPanel => _migrationPanel;
-		/// <summary>Current text in the search field.</summary>
 		public string SearchText => _searchField?.value;
 
-		/// <summary>
-		/// Replaces the current provider dropdown menu in the toolbar with <paramref name="newMenu"/>.
-		/// </summary>
 		public void ReplaceProviderMenu(ToolbarMenu newMenu)
 		{
 			if (_toolbar == null || _providerMenu == null || newMenu == null) return;
@@ -101,13 +85,16 @@ namespace GameLovers.GameData.Editor
 			_migrationsTab.SetValueWithoutNotify(!isBrowse);
 		}
 
-		/// <summary>
-		/// Replaces the tree view root items and rebuilds the visual tree.
-		/// </summary>
-		public void SetTreeItems(IList<TreeViewItemData<ConfigNode>> items)
+		public void SetTreeItems(IList<TreeViewItemData<ConfigNode>> items, int? selectedItemId = null)
 		{
+			_treeView.SetSelectionWithoutNotify(Array.Empty<int>());
 			_treeView.SetRootItems(items);
 			_treeView.Rebuild();
+
+			if (selectedItemId.HasValue)
+			{
+				_treeView.SetSelectionByIdWithoutNotify(new[] { selectedItemId.Value });
+			}
 		}
 
 		/// <summary>
@@ -115,8 +102,8 @@ namespace GameLovers.GameData.Editor
 		/// </summary>
 		public void SelectTreeItem(int itemId)
 		{
-			_treeView.SetSelection(new List<int> { itemId });
-			_treeView.ScrollToItem(itemId);
+			_treeView.SetSelectionById(itemId);
+			_treeView.ScrollToItemById(itemId);
 		}
 
 		/// <summary>
@@ -175,9 +162,6 @@ namespace GameLovers.GameData.Editor
 			}
 		}
 
-		/// <summary>
-		/// Removes all elements from the validation result list.
-		/// </summary>
 		public void ClearValidationList()
 		{
 			_validationList.Clear();
@@ -188,10 +172,8 @@ namespace GameLovers.GameData.Editor
 			root.Clear();
 			root.style.flexGrow = 1;
 
-			// Global toolbar: Provider + Tabs
 			root.Add(BuildToolbar());
 
-			// Tab content areas
 			_browseRoot = BuildBrowseRoot();
 			_migrationsRoot = BuildMigrationsRoot();
 
@@ -208,7 +190,6 @@ namespace GameLovers.GameData.Editor
 			_providerMenu = new ToolbarMenu { text = "No providers" };
 			_providerMenu.style.minWidth = 280;
 
-			// Tabs integrated into the global toolbar
 			_browseTab = new ToolbarToggle { text = "Browse", value = true };
 			_migrationsTab = new ToolbarToggle { text = "Migrations", value = false };
 
@@ -230,7 +211,6 @@ namespace GameLovers.GameData.Editor
 				}
 			});
 
-			// Spacer to push tabs to the left after provider menu
 			var spacer = new VisualElement { style = { flexGrow = 1 } };
 
 			_toolbar.Add(_providerMenu);
@@ -270,12 +250,10 @@ namespace GameLovers.GameData.Editor
 		{
 			var root = new VisualElement { style = { flexGrow = 1 } };
 
-			// Browse action bar: Search + Validate All + Export All
 			root.Add(BuildBrowseActionBar());
 
-			// Horizontal split: tree view (left) + details panel (right)
 			var horizontalSplit = new TwoPaneSplitView(0, 260, TwoPaneSplitViewOrientation.Horizontal);
-			horizontalSplit.viewDataKey = "ConfigBrowser_HorizontalSplit_v2"; // Changed key to reset persisted state
+			horizontalSplit.viewDataKey = "ConfigBrowser_HorizontalSplit_v2";
 			horizontalSplit.style.flexGrow = 1;
 			horizontalSplit.style.minHeight = 200;
 
@@ -291,7 +269,6 @@ namespace GameLovers.GameData.Editor
 					var label = (Label)element;
 					label.text = node.DisplayName;
 
-					// Style based on node kind
 					label.style.unityFontStyleAndWeight = node.Kind == ConfigNodeKind.Header
 						? FontStyle.Bold
 						: FontStyle.Normal;
@@ -305,9 +282,8 @@ namespace GameLovers.GameData.Editor
 			horizontalSplit.Add(treeContainer);
 			horizontalSplit.Add(BuildDetailsPanel());
 
-			// Vertical split: content (top) + validation panel (bottom)
 			var verticalSplit = new TwoPaneSplitView(1, 180, TwoPaneSplitViewOrientation.Vertical);
-			verticalSplit.viewDataKey = "ConfigBrowser_BrowseVerticalSplit_v2"; // Changed key to reset persisted state
+			verticalSplit.viewDataKey = "ConfigBrowser_BrowseVerticalSplit_v2";
 			verticalSplit.style.flexGrow = 1;
 
 			verticalSplit.Add(horizontalSplit);
@@ -353,7 +329,6 @@ namespace GameLovers.GameData.Editor
 			_detailsHeader = new Label("No selection");
 			_detailsHeader.style.unityFontStyleAndWeight = FontStyle.Bold;
 
-			// Button container for per-config actions
 			var buttonContainer = new VisualElement
 			{
 				style =

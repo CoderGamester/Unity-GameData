@@ -1413,7 +1413,7 @@ namespace GameLovers.GameData
 		}
 
 		/// <summary>
-		/// Returns the hypothenuse between x & y -> square root of (x*x + y*y)
+		/// Returns the hypotenuse length for the given side lengths.
 		/// </summary>
 		public static floatP Hypothenuse(floatP x, floatP y)
 		{

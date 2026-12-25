@@ -13,8 +13,6 @@ namespace GameLovers.GameData.Editor
 	/// </summary>
 	internal static class ConfigTreeBuilder
 	{
-		private const int SingleConfigId = 0;
-
 		/// <summary>
 		/// Builds a list of root <see cref="TreeViewItemData{T}"/> items from the given
 		/// <paramref name="provider"/>. When <paramref name="search"/> is non-empty, only entries
@@ -48,15 +46,14 @@ namespace GameLovers.GameData.Editor
 					continue;
 				}
 
-				var isSingleton = entries.Count == 1 && entries[0].Id == SingleConfigId;
+				var kind = ConfigsEditorUtil.GetConfigKind(provider, type, container);
 				var typeMatches = !hasSearch || type.Name.ToLowerInvariant().Contains(searchLower);
 
 				var entryNodes = new List<TreeViewItemData<ConfigNode>>();
 				for (int i = 0; i < entries.Count; i++)
 				{
-					var entry = entries[i];
-					var idStr = isSingleton ? "singleton" : entry.Id.ToString();
-					var label = $"{idStr}: {type.Name}";
+					var key = new ConfigEntryKey(type, entries[i].Id, kind);
+					var idStr = key.IdLabel;
 
 					if (!typeMatches && hasSearch)
 					{
@@ -67,7 +64,7 @@ namespace GameLovers.GameData.Editor
 						}
 					}
 
-					entryNodes.Add(new TreeViewItemData<ConfigNode>(id++, ConfigNode.Entry(type, entry.Id, entry.Value, label)));
+					entryNodes.Add(new TreeViewItemData<ConfigNode>(id++, ConfigNode.Entry(key)));
 				}
 
 				if (entryNodes.Count == 0)
@@ -76,7 +73,7 @@ namespace GameLovers.GameData.Editor
 				}
 
 				var typeNode = new TreeViewItemData<ConfigNode>(id++, ConfigNode.Type(type, $"{type.Name} ({entryNodes.Count})"), entryNodes);
-				if (isSingleton)
+				if (kind == ConfigKind.Singleton)
 				{
 					childrenSingletons.Add(typeNode);
 				}
@@ -97,7 +94,8 @@ namespace GameLovers.GameData.Editor
 		/// config <paramref name="type"/> and <paramref name="id"/>. Returns the tree item id
 		/// if found, or null if no matching entry exists.
 		/// </summary>
-		public static int? FindTreeItemIdForEntry(IList<TreeViewItemData<ConfigNode>> roots, Type type, int id)
+		public static int? FindTreeItemIdForEntry(IList<TreeViewItemData<ConfigNode>> roots, Type type, int id,
+			ConfigKind? kind = null)
 		{
 			foreach (var root in roots)
 			{
@@ -110,7 +108,8 @@ namespace GameLovers.GameData.Editor
 
 			bool TryFind(TreeViewItemData<ConfigNode> node, out int foundId)
 			{
-				if (node.data.Kind == ConfigNodeKind.Entry && node.data.ConfigType == type && node.data.ConfigId == id)
+				if (node.data.Kind == ConfigNodeKind.Entry && node.data.ConfigType == type && node.data.ConfigId == id &&
+				    (!kind.HasValue || node.data.Key.Kind == kind.Value))
 				{
 					foundId = node.id;
 					return true;

@@ -27,10 +27,12 @@ Add this released package to `Packages/manifest.json`:
 ```json
 {
   "dependencies": {
-    "com.gamelovers.gamedata": "https://github.com/CoderGamester/Unity-GameData.git#2.0.0"
+    "com.gamelovers.gamedata": "https://github.com/CoderGamester/Unity-GameData.git#master"
   }
 }
 ```
+
+This example follows the release branch. To pin an exact version, replace `master` with a tag from [GitHub Releases](https://github.com/CoderGamester/Unity-GameData/releases).
 
 Unity resolves the package's registry dependencies (`Newtonsoft.Json`, TextMeshPro, and the performance test framework) from its manifest. The latter two are currently included in the resolved graph; do not describe the install as dependency-free.
 
@@ -145,6 +147,8 @@ Tools live under `Tools/GameLovers/Game Data/`, including Config Browser and Obs
 | Migration | Previewing and applying schema migrations |
 
 Import a sample from Package Manager and read its local README before assuming a migration or UI update happens in one callback; collection changes can produce distinct final callbacks.
+
+If the project has no TextMeshPro resources yet, choose **Window > TextMeshPro > Import TMP Essential Resources** before entering Play Mode in Designer Workflow or Reactive UI Demo (uGUI).
 
 ## Help and changes
 

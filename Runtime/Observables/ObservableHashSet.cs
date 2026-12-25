@@ -72,9 +72,6 @@ namespace GameLovers.GameData
 		private readonly List<Action> _dependencyActions = new List<Action>();
 		private bool _isBatching;
 
-		// Declared as a partial method so calls are compiled out in player builds.
-		partial void EditorDebug_Register();
-
 		/// <inheritdoc />
 		public int Count
 		{
@@ -88,19 +85,19 @@ namespace GameLovers.GameData
 		public ObservableHashSet()
 		{
 			_hashSet = new HashSet<T>();
-			EditorDebug_Register();
+			RegisterEditorDebug();
 		}
 
 		public ObservableHashSet(IEnumerable<T> collection)
 		{
 			_hashSet = new HashSet<T>(collection);
-			EditorDebug_Register();
+			RegisterEditorDebug();
 		}
 
 		public ObservableHashSet(IEqualityComparer<T> comparer)
 		{
 			_hashSet = new HashSet<T>(comparer);
-			EditorDebug_Register();
+			RegisterEditorDebug();
 		}
 
 		/// <inheritdoc />
@@ -223,6 +220,20 @@ namespace GameLovers.GameData
 			_hashSet.Clear();
 		}
 
+		/// <summary>
+		/// Enumerates the underlying set directly, so mutating the observable during enumeration throws
+		/// just as it would on a plain <see cref="HashSet{T}"/>.
+		/// </summary>
+		public IEnumerator<T> GetEnumerator()
+		{
+			return _hashSet.GetEnumerator();
+		}
+
+		IEnumerator IEnumerable.GetEnumerator()
+		{
+			return GetEnumerator();
+		}
+
 		private void InvokeUpdate(T item, ObservableUpdateType updateType)
 		{
 			if (_isBatching)
@@ -241,36 +252,10 @@ namespace GameLovers.GameData
 			}
 		}
 
-		/// <summary>
-		/// Enumerates the underlying set directly, so mutating the observable during enumeration throws
-		/// just as it would on a plain <see cref="HashSet{T}"/>.
-		/// </summary>
-		public IEnumerator<T> GetEnumerator()
-		{
-			return _hashSet.GetEnumerator();
-		}
-
-		IEnumerator IEnumerable.GetEnumerator()
-		{
-			return GetEnumerator();
-		}
-
-
-		// ═══════════════════════════════════════════════════════════════════════════
-		// EDITOR-ONLY: Observable Debug Window Support
-		// ═══════════════════════════════════════════════════════════════════════════
-		// This section provides automatic registration of observable instances for
-		// the Observable Debug Window (Tools > Game Data > Observable Debugger).
-		//
-		// Features:
-		// - Zero configuration required from users
-		// - Automatic tracking using weak references (no memory leaks)
-		// - Live value/subscriber inspection via captured getters
-		//
-		// This code is compiled out in builds via #if UNITY_EDITOR.
-		// ═══════════════════════════════════════════════════════════════════════════
+		// Declared as a partial method so calls are compiled out in player builds.
+		partial void RegisterEditorDebug();
 #if UNITY_EDITOR
-		partial void EditorDebug_Register()
+		partial void RegisterEditorDebug()
 		{
 			ObservableDebugRegistry.Register(
 				instance: this,

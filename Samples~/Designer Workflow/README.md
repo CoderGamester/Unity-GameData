@@ -26,6 +26,8 @@ Key-value pairs using `UnitySerializedDictionary` for drop rates per item type. 
 
 ## How to Use
 
+If the project has no TextMeshPro resources yet, choose **Window > TextMeshPro > Import TMP Essential Resources** before entering Play Mode.
+
 1. **Import the sample** and open the `DesignerWorkflow.unity` scene.
 2. **Enter Play Mode** to see the configs loaded and displayed.
 3. **Edit the assets** in `Assets/Resources/` via the Inspector:

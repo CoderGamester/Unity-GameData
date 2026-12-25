@@ -7,20 +7,6 @@ using System.Text.RegularExpressions;
 
 namespace GameLovers.GameData
 {
-	// ═══════════════════════════════════════════════════════════════════════════
-	// EDITOR-ONLY: Observable Debug Window Support
-	// ═══════════════════════════════════════════════════════════════════════════
-	// This file implements an internal registry used by the Observable Debugger
-	// window to discover and inspect observable instances without requiring any
-	// manual registration calls in user code.
-	//
-	// Design notes:
-	// - Uses weak references so tracked observables do not leak memory.
-	// - Stores value/subscriber getters as delegates so the debug window can poll
-	//   live data without reflection.
-	// - Compiled out in player builds.
-	// ═══════════════════════════════════════════════════════════════════════════
-
 	/// <summary>
 	/// Static registry used by the Observable Debugger window to discover and inspect observable instances.
 	/// Observables automatically register themselves via the self-registration pattern implemented in each
@@ -28,13 +14,13 @@ namespace GameLovers.GameData
 	/// </summary>
 	/// <remarks>
 	/// <para>Uses weak references so tracked observables do not prevent garbage collection.</para>
-	/// <para>All members are compiled out in player builds via <c>#if UNITY_EDITOR</c>.</para>
+	/// <para>Value and subscriber getters let the debugger read current state without reflection.</para>
 	/// </remarks>
 	public static class ObservableDebugRegistry
 	{
 #if UNITY_EDITOR
 		/// <summary>
-		/// Identity and creation site of a tracked observable. Editor introspection only — see AGENTS.md §4.
+		/// Identity and creation site of a tracked observable.
 		/// </summary>
 		internal readonly struct ObservableDebugInfo
 		{
@@ -67,30 +53,6 @@ namespace GameLovers.GameData
 		private static readonly List<WeakReference<object>> _refs = new List<WeakReference<object>>();
 
 		/// <summary>
-		/// Registers an observable instance with the debug registry, where <paramref name="kind"/> is one of
-		/// Field, Computed, List, Dictionary or HashSet. Called automatically by observable constructors in
-		/// editor builds.
-		/// </summary>
-		internal static void Register(
-			object instance,
-			string kind,
-			Func<string> valueGetter,
-			Func<int> subscriberCountGetter)
-		{
-			if (instance == null) return;
-
-			if (_entries.TryGetValue(instance, out _))
-			{
-				return;
-			}
-
-			var (name, filePath, lineNumber) = GetAutoName(kind, instance.GetType());
-			var info = new ObservableDebugInfo(_nextId++, name, kind, DateTime.UtcNow, filePath, lineNumber);
-			_entries.Add(instance, new Entry(info, valueGetter, subscriberCountGetter));
-			_refs.Add(new WeakReference<object>(instance));
-		}
-
-		/// <summary>
 		/// Enumerates snapshots of all currently tracked observable instances.
 		/// Automatically cleans up entries for garbage-collected instances.
 		/// </summary>
@@ -120,6 +82,30 @@ namespace GameLovers.GameData
 				return entry.ToSnapshot(instance);
 			}
 			return null;
+		}
+
+		/// <summary>
+		/// Registers an observable instance with the debug registry, where <paramref name="kind"/> is one of
+		/// Field, Computed, List, Dictionary or HashSet. Called automatically by observable constructors in
+		/// editor builds.
+		/// </summary>
+		internal static void Register(
+			object instance,
+			string kind,
+			Func<string> valueGetter,
+			Func<int> subscriberCountGetter)
+		{
+			if (instance == null) return;
+
+			if (_entries.TryGetValue(instance, out _))
+			{
+				return;
+			}
+
+			var (name, filePath, lineNumber) = GetAutoName(kind, instance.GetType());
+			var info = new ObservableDebugInfo(_nextId++, name, kind, DateTime.UtcNow, filePath, lineNumber);
+			_entries.Add(instance, new Entry(info, valueGetter, subscriberCountGetter));
+			_refs.Add(new WeakReference<object>(instance));
 		}
 
 		private static (string name, string filePath, int lineNumber) GetAutoName(string kind, Type instanceType)

@@ -11,7 +11,6 @@
     background-color: rgb(42, 42, 42);
 }
 
-/* ===== LEFT PANEL ===== */
 .left-panel {
     width: 40%;
     padding: 40px 30px 40px 40px;
@@ -55,7 +54,6 @@
     background-color: rgb(50, 50, 50);
 }
 
-/* ===== RIGHT PANEL ===== */
 .right-panel {
     width: 60%;
     padding: 40px 40px 40px 30px;
@@ -106,7 +104,6 @@
     margin-bottom: 4px;
 }
 
-/* Inventory list */
 .inventory-list {
     min-height: 250px;
     max-height: 350px;

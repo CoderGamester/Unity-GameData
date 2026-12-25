@@ -17,7 +17,7 @@ namespace GameLovers.GameData.Tests
 		}
 
 		private const int _index = 0;
-		private const int _previousValue = 5;
+		private const int PreviousValue = 5;
 		private const int _newValue = 10;
 
 		private ObservableList<int> _list;
@@ -35,9 +35,9 @@ namespace GameLovers.GameData.Tests
 		[Test]
 		public void AddValue_AddsValueToList()
 		{
-			_list.Add(_previousValue);
+			_list.Add(PreviousValue);
 
-			Assert.AreEqual(_previousValue, _list[_index]);
+			Assert.AreEqual(PreviousValue, _list[_index]);
 		}
 
 		[Test]
@@ -71,14 +71,14 @@ namespace GameLovers.GameData.Tests
 
 			_caller.DidNotReceive().Call(Arg.Any<int>(), Arg.Any<int>(), Arg.Any<int>(), Arg.Any<ObservableUpdateType>());
 
-			_list.Add(_previousValue);
+			_list.Add(PreviousValue);
 
 			_list[_index] = _newValue;
 
 			_list.RemoveAt(_index);
 
-			_caller.Received().Call(Arg.Any<int>(), Arg.Is(0), Arg.Is(_previousValue), ObservableUpdateType.Added);
-			_caller.Received().Call(_index, _previousValue, _newValue, ObservableUpdateType.Updated);
+			_caller.Received().Call(Arg.Any<int>(), Arg.Is(0), Arg.Is(PreviousValue), ObservableUpdateType.Added);
+			_caller.Received().Call(_index, PreviousValue, _newValue, ObservableUpdateType.Updated);
 			_caller.Received().Call(_index, _newValue, 0, ObservableUpdateType.Removed);
 		}
 
@@ -89,13 +89,13 @@ namespace GameLovers.GameData.Tests
 		// expected Updated call is never received). 2026-08-02
 		public void InvokeObserveCheck()
 		{
-			_list.Add(_previousValue);
+			_list.Add(PreviousValue);
 
 			_list.InvokeObserve(_index, _caller.Call);
 
-			_caller.DidNotReceive().Call(_index, _previousValue, _previousValue, ObservableUpdateType.Added);
-			_caller.Received().Call(_index, _previousValue, _previousValue, ObservableUpdateType.Updated);
-			_caller.DidNotReceive().Call(_index, _previousValue, _previousValue, ObservableUpdateType.Removed);
+			_caller.DidNotReceive().Call(_index, PreviousValue, PreviousValue, ObservableUpdateType.Added);
+			_caller.Received().Call(_index, PreviousValue, PreviousValue, ObservableUpdateType.Updated);
+			_caller.DidNotReceive().Call(_index, PreviousValue, PreviousValue, ObservableUpdateType.Removed);
 		}
 
 		[Test]
@@ -105,7 +105,7 @@ namespace GameLovers.GameData.Tests
 		// `InvokeUpdate(index, default);` → RED (previous is 0, not 5). Also reddens InvokeObserveCheck. 2026-08-02
 		public void InvokeCheck()
 		{
-			_list.Add(_previousValue);
+			_list.Add(PreviousValue);
 			_list.Observe(_caller.Call);
 
 			_caller.DidNotReceive().Call(Arg.Any<int>(), Arg.Any<int>(), Arg.Any<int>(), Arg.Any<ObservableUpdateType>());
@@ -113,14 +113,14 @@ namespace GameLovers.GameData.Tests
 			_list.InvokeUpdate(_index);
 
 			_caller.DidNotReceive().Call(Arg.Any<int>(), Arg.Any<int>(), Arg.Any<int>(), ObservableUpdateType.Added);
-			_caller.Received().Call(_index, _previousValue, _previousValue, ObservableUpdateType.Updated);
+			_caller.Received().Call(_index, PreviousValue, PreviousValue, ObservableUpdateType.Updated);
 			_caller.DidNotReceive().Call(Arg.Any<int>(), Arg.Any<int>(), Arg.Any<int>(), ObservableUpdateType.Removed);
 		}
 
 		[Test]
 		public void InvokeCheck_NotObserving_DoesNothing()
 		{
-			_list.Add(_previousValue);
+			_list.Add(PreviousValue);
 			_list.InvokeUpdate(_index);
 
 			_caller.DidNotReceive().Call(Arg.Any<int>(), Arg.Any<int>(), Arg.Any<int>(), Arg.Any<ObservableUpdateType>());
@@ -135,9 +135,9 @@ namespace GameLovers.GameData.Tests
 		{
 			_list.Observe(_caller.Call);
 			_list.StopObserving(_caller.Call);
-			_list.Add(_previousValue);
+			_list.Add(PreviousValue);
 
-			_list[_index] = _previousValue;
+			_list[_index] = PreviousValue;
 
 			_list.RemoveAt(_index);
 
@@ -154,15 +154,15 @@ namespace GameLovers.GameData.Tests
 			_list.Observe(_caller.Call);
 			_list.Observe(_caller.Call);
 			_list.StopObserving(_caller.Call);
-			_list.Add(_previousValue);
+			_list.Add(PreviousValue);
 
-			_list[_index] = _previousValue;
+			_list[_index] = PreviousValue;
 
 			_list.RemoveAt(_index);
 
-			_caller.Received(1).Call(Arg.Any<int>(), Arg.Is(0), Arg.Is(_previousValue), ObservableUpdateType.Added);
-			_caller.Received(1).Call(_index, _previousValue, _previousValue, ObservableUpdateType.Updated);
-			_caller.Received(1).Call(_index, _previousValue, 0, ObservableUpdateType.Removed);
+			_caller.Received(1).Call(Arg.Any<int>(), Arg.Is(0), Arg.Is(PreviousValue), ObservableUpdateType.Added);
+			_caller.Received(1).Call(_index, PreviousValue, PreviousValue, ObservableUpdateType.Updated);
+			_caller.Received(1).Call(_index, PreviousValue, 0, ObservableUpdateType.Removed);
 		}
 
 		[Test]
@@ -173,7 +173,7 @@ namespace GameLovers.GameData.Tests
 		// for the same RemoveAt that added it). 2026-08-01
 		public void Observe_WhenObserverAddsAnotherObserverDuringNotification_NewObserverNotInvokedForCurrentUpdate()
 		{
-			_list.Add(_previousValue);
+			_list.Add(PreviousValue);
 
 			var cCallCount = 0;
 			void ObserverC(int index, int prev, int curr, ObservableUpdateType type) => cCallCount++;
@@ -195,7 +195,7 @@ namespace GameLovers.GameData.Tests
 		{
 			_list.Observe(_caller.Call);
 			_list.StopObservingAll(_caller);
-			_list.Add(_previousValue);
+			_list.Add(PreviousValue);
 			_list.InvokeUpdate(_index);
 
 			_caller.DidNotReceive().Call(Arg.Any<int>(), Arg.Any<int>(), Arg.Any<int>(), Arg.Any<ObservableUpdateType>());
@@ -211,7 +211,7 @@ namespace GameLovers.GameData.Tests
 			_list.Observe(_caller.Call);
 			_list.Observe(_caller.Call);
 			_list.StopObservingAll(_caller);
-			_list.Add(_previousValue);
+			_list.Add(PreviousValue);
 			_list.InvokeUpdate(_index);
 
 			_caller.DidNotReceive().Call(Arg.Any<int>(), Arg.Any<int>(), Arg.Any<int>(), Arg.Any<ObservableUpdateType>());
@@ -227,7 +227,7 @@ namespace GameLovers.GameData.Tests
 			_list.Observe(_caller.Call);
 			_list.StopObservingAll();
 
-			_list.Add(_previousValue);
+			_list.Add(PreviousValue);
 			_list.InvokeUpdate(_index);
 
 			_caller.DidNotReceive().Call(Arg.Any<int>(), Arg.Any<int>(), Arg.Any<int>(), Arg.Any<ObservableUpdateType>());
@@ -302,7 +302,7 @@ namespace GameLovers.GameData.Tests
 		public void RebindCheck_BaseClass()
 		{
 			// Add initial data
-			_list.Add(_previousValue);
+			_list.Add(PreviousValue);
 			_list.Add(_newValue);
 
 			// Setup observer

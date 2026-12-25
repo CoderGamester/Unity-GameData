@@ -37,8 +37,7 @@ namespace GameLovers.GameData.Editor
 			entries = new List<ConfigEntry>();
 			if (container == null) return false;
 
-			// ConfigsProvider stores Dictionary<int, T> for both singleton and collections.
-			// Use reflection to iterate entries regardless of T.
+			// Both singleton and collection configs use an integer-keyed dictionary.
 			var type = container.GetType();
 			if (!type.IsGenericType || type.GetGenericTypeDefinition() != typeof(Dictionary<,>))
 			{
@@ -65,6 +64,29 @@ namespace GameLovers.GameData.Editor
 
 			entries.Sort((a, b) => a.Id.CompareTo(b.Id));
 			return true;
+		}
+
+		internal static ConfigKind GetConfigKind(IConfigsProvider provider, Type configType, IEnumerable container)
+		{
+			if (provider is ConfigsProvider configsProvider)
+			{
+				return configsProvider.GetConfigKind(configType);
+			}
+
+			return ConfigsProvider.HasSingletonShape(container) ? ConfigKind.Singleton : ConfigKind.Collection;
+		}
+
+		internal static ConfigSelection ResolveSelection(IConfigsProvider provider, ConfigEntryKey key)
+		{
+			if (!key.IsValid || provider == null ||
+			    !provider.GetAllConfigs().TryGetValue(key.Type, out var container) ||
+			    container is not IDictionary dictionary || !dictionary.Contains(key.Id) ||
+			    GetConfigKind(provider, key.Type, container) != key.Kind)
+			{
+				return default;
+			}
+
+			return new ConfigSelection(key, dictionary[key.Id]);
 		}
 
 		/// <summary>

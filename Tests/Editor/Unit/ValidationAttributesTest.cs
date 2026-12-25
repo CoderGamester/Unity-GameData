@@ -9,7 +9,6 @@ namespace GameLovers.GameData.Tests
 	[TestFixture]
 	public class ValidationAttributesTest
 	{
-		#region RequiredAttribute Tests
 
 		[TestCase(null, false, Description = "Null value fails")]
 		// ADMIT: RequiredAttribute.IsValid rejects only NULL and the EMPTY string — a non-empty string must pass.
@@ -48,10 +47,6 @@ namespace GameLovers.GameData.Tests
 			Assert.IsNotNull(message);
 			Assert.IsNotEmpty(message);
 		}
-
-		#endregion
-
-		#region RangeAttribute Tests
 
 		[TestCase(0, 10, 5, true, Description = "Middle value passes")]
 		// ADMIT: RangeAttribute.IsValid treats both bounds as INCLUSIVE — a value equal to min or max is valid.
@@ -92,10 +87,6 @@ namespace GameLovers.GameData.Tests
 			Assert.IsNotNull(message);
 			Assert.IsNotEmpty(message);
 		}
-
-		#endregion
-
-		#region MinLengthAttribute Tests
 
 		[TestCase(3, "abc", true, Description = "Exact length passes")]
 		// ADMIT: MinLengthAttribute.IsValid measures a string by its Length, not by falling through to the
@@ -167,10 +158,6 @@ namespace GameLovers.GameData.Tests
 			Assert.IsNotEmpty(message);
 		}
 
-		#endregion
-
-		#region ValidationAttribute Base Tests
-
 		[Test]
 		// ADMIT: RequiredAttribute's null-value message must actually say "required" — this is the one message this
 		// test pins by wording rather than by a disjunction the input already embeds.
@@ -191,6 +178,5 @@ namespace GameLovers.GameData.Tests
 			Assert.That(msg3, Does.Contain("length").IgnoreCase.Or.Contain("5"));
 		}
 
-		#endregion
 	}
 }

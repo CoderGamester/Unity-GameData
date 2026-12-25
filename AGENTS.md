@@ -32,12 +32,10 @@ This guide adds package-specific rules to the host repository guide. Consumer us
 
 ## Samples and dependencies
 
-- Samples live under `Samples~/`; their authoritative list is `package.json`.
-- Sample UI code depends on TextMeshPro. Validate sample compilation after changes affecting public APIs or dependencies.
-- Prefer local dependency sources under `Library/PackageCache/`, including Newtonsoft.Json and TextMeshPro.
+- Sample dependencies follow each sample's asmdef and imports. The Reactive UI Toolkit sample uses Unity UI Elements. Designer Workflow, Migration, and the Reactive uGUI sample use uGUI and TextMeshPro. Validate the affected sample in a clean consumer when its API or dependencies change.
 
 ## Verification and documentation
 
-- Serialization changes require unit and security coverage; observable changes require subscribe/unsubscribe, ordering, and allocation checks where relevant.
+- Serialization changes require unit and security coverage. When changing reflection or linker preservation, round-trip a representative consumer type in a stripped IL2CPP player. For observable changes, test subscribe/unsubscribe, ordering, and allocations where relevant.
 - Update `README.md` for consumer-facing API or setup changes and `CHANGELOG.md` for notable behavior changes.
 - Update this guide only when a durable package invariant, assembly boundary, or test convention changes.

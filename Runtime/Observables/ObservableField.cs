@@ -95,13 +95,13 @@ namespace GameLovers.GameData
 		public ObservableField()
 		{
 			_value = default;
-			EditorDebug_Register();
+			RegisterEditorDebug();
 		}
 
 		public ObservableField(T initialValue)
 		{
 			_value = initialValue;
-			EditorDebug_Register();
+			RegisterEditorDebug();
 		}
 
 		/// <summary>
@@ -238,23 +238,9 @@ namespace GameLovers.GameData
 		}
 
 		// Declared as a partial method so calls are compiled out in player builds.
-		partial void EditorDebug_Register();
-
-		// ═══════════════════════════════════════════════════════════════════════════
-		// EDITOR-ONLY: Observable Debug Window Support
-		// ═══════════════════════════════════════════════════════════════════════════
-		// This section provides automatic registration of observable instances for
-		// the Observable Debug Window (Tools > Game Data > Observable Debugger).
-		//
-		// Features:
-		// - Zero configuration required from users
-		// - Automatic tracking using weak references (no memory leaks)
-		// - Live value/subscriber inspection via captured getters
-		//
-		// This code is compiled out in builds via #if UNITY_EDITOR.
-		// ═══════════════════════════════════════════════════════════════════════════
+		partial void RegisterEditorDebug();
 #if UNITY_EDITOR
-		partial void EditorDebug_Register()
+		partial void RegisterEditorDebug()
 		{
 			ObservableDebugRegistry.Register(
 				instance: this,
