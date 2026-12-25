@@ -133,9 +133,6 @@ namespace GameLovers.GameData
 		private readonly List<Action> _dependencyActions = new List<Action>();
 		private bool _isBatching;
 
-		// Declared as a partial method so calls are compiled out in player builds.
-		partial void RegisterEditorDebug();
-
 		/// <inheritdoc />
 		public int Count
 		{
@@ -526,6 +523,8 @@ namespace GameLovers.GameData
 			return index + 1;
 		}
 
+		// Declared as a partial method so calls are compiled out in player builds.
+		partial void RegisterEditorDebug();
 #if UNITY_EDITOR
 		partial void RegisterEditorDebug()
 		{

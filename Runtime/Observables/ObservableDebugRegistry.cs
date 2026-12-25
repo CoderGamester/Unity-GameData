@@ -53,30 +53,6 @@ namespace GameLovers.GameData
 		private static readonly List<WeakReference<object>> _refs = new List<WeakReference<object>>();
 
 		/// <summary>
-		/// Registers an observable instance with the debug registry, where <paramref name="kind"/> is one of
-		/// Field, Computed, List, Dictionary or HashSet. Called automatically by observable constructors in
-		/// editor builds.
-		/// </summary>
-		internal static void Register(
-			object instance,
-			string kind,
-			Func<string> valueGetter,
-			Func<int> subscriberCountGetter)
-		{
-			if (instance == null) return;
-
-			if (_entries.TryGetValue(instance, out _))
-			{
-				return;
-			}
-
-			var (name, filePath, lineNumber) = GetAutoName(kind, instance.GetType());
-			var info = new ObservableDebugInfo(_nextId++, name, kind, DateTime.UtcNow, filePath, lineNumber);
-			_entries.Add(instance, new Entry(info, valueGetter, subscriberCountGetter));
-			_refs.Add(new WeakReference<object>(instance));
-		}
-
-		/// <summary>
 		/// Enumerates snapshots of all currently tracked observable instances.
 		/// Automatically cleans up entries for garbage-collected instances.
 		/// </summary>
@@ -106,6 +82,30 @@ namespace GameLovers.GameData
 				return entry.ToSnapshot(instance);
 			}
 			return null;
+		}
+
+		/// <summary>
+		/// Registers an observable instance with the debug registry, where <paramref name="kind"/> is one of
+		/// Field, Computed, List, Dictionary or HashSet. Called automatically by observable constructors in
+		/// editor builds.
+		/// </summary>
+		internal static void Register(
+			object instance,
+			string kind,
+			Func<string> valueGetter,
+			Func<int> subscriberCountGetter)
+		{
+			if (instance == null) return;
+
+			if (_entries.TryGetValue(instance, out _))
+			{
+				return;
+			}
+
+			var (name, filePath, lineNumber) = GetAutoName(kind, instance.GetType());
+			var info = new ObservableDebugInfo(_nextId++, name, kind, DateTime.UtcNow, filePath, lineNumber);
+			_entries.Add(instance, new Entry(info, valueGetter, subscriberCountGetter));
+			_refs.Add(new WeakReference<object>(instance));
 		}
 
 		private static (string name, string filePath, int lineNumber) GetAutoName(string kind, Type instanceType)

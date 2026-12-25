@@ -45,9 +45,6 @@ namespace GameLovers.GameData
 		private bool _isDirty = true;
 		private bool _isBatching;
 
-		// Declared as a partial method so calls are compiled out in player builds.
-		partial void RegisterEditorDebug();
-
 		/// <inheritdoc />
 		public T Value
 		{
@@ -160,6 +157,20 @@ namespace GameLovers.GameData
 			}
 		}
 
+		/// <summary>
+		/// Unsubscribes from every tracked dependency.
+		/// </summary>
+		public void Dispose()
+		{
+			foreach (var dependency in _dependencies)
+			{
+				dependency.Unsubscribe(OnDependencyChanged);
+			}
+			_dependencies.Clear();
+			_updateActions.Clear();
+			_dependencyActions.Clear();
+		}
+
 		private void Recompute()
 		{
 			// Track dependencies during computation
@@ -208,20 +219,8 @@ namespace GameLovers.GameData
 			_dependencyActions.Remove(onDependencyChanged);
 		}
 
-		/// <summary>
-		/// Unsubscribes from every tracked dependency.
-		/// </summary>
-		public void Dispose()
-		{
-			foreach (var dependency in _dependencies)
-			{
-				dependency.Unsubscribe(OnDependencyChanged);
-			}
-			_dependencies.Clear();
-			_updateActions.Clear();
-			_dependencyActions.Clear();
-		}
-
+		// Declared as a partial method so calls are compiled out in player builds.
+		partial void RegisterEditorDebug();
 #if UNITY_EDITOR
 		partial void RegisterEditorDebug()
 		{

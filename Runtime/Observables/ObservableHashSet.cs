@@ -72,9 +72,6 @@ namespace GameLovers.GameData
 		private readonly List<Action> _dependencyActions = new List<Action>();
 		private bool _isBatching;
 
-		// Declared as a partial method so calls are compiled out in player builds.
-		partial void RegisterEditorDebug();
-
 		/// <inheritdoc />
 		public int Count
 		{
@@ -223,6 +220,20 @@ namespace GameLovers.GameData
 			_hashSet.Clear();
 		}
 
+		/// <summary>
+		/// Enumerates the underlying set directly, so mutating the observable during enumeration throws
+		/// just as it would on a plain <see cref="HashSet{T}"/>.
+		/// </summary>
+		public IEnumerator<T> GetEnumerator()
+		{
+			return _hashSet.GetEnumerator();
+		}
+
+		IEnumerator IEnumerable.GetEnumerator()
+		{
+			return GetEnumerator();
+		}
+
 		private void InvokeUpdate(T item, ObservableUpdateType updateType)
 		{
 			if (_isBatching)
@@ -241,20 +252,8 @@ namespace GameLovers.GameData
 			}
 		}
 
-		/// <summary>
-		/// Enumerates the underlying set directly, so mutating the observable during enumeration throws
-		/// just as it would on a plain <see cref="HashSet{T}"/>.
-		/// </summary>
-		public IEnumerator<T> GetEnumerator()
-		{
-			return _hashSet.GetEnumerator();
-		}
-
-		IEnumerator IEnumerable.GetEnumerator()
-		{
-			return GetEnumerator();
-		}
-
+		// Declared as a partial method so calls are compiled out in player builds.
+		partial void RegisterEditorDebug();
 #if UNITY_EDITOR
 		partial void RegisterEditorDebug()
 		{

@@ -49,6 +49,25 @@ namespace GameLovers.GameData
 		private static readonly List<WeakReference<IConfigsProvider>> _refs = new List<WeakReference<IConfigsProvider>>();
 
 		/// <summary>
+		/// Enumerates snapshots of all currently tracked provider instances.
+		/// Automatically cleans up entries for garbage-collected instances.
+		/// </summary>
+		public static IEnumerable<ProviderSnapshot> EnumerateSnapshots()
+		{
+			for (int i = _refs.Count - 1; i >= 0; i--)
+			{
+				if (_refs[i].TryGetTarget(out var instance) && _entries.TryGetValue(instance, out var entry))
+				{
+					yield return entry.ToSnapshot(instance);
+				}
+				else
+				{
+					_refs.RemoveAt(i);
+				}
+			}
+		}
+
+		/// <summary>
 		/// Registers a provider instance with the debug registry.
 		/// Called automatically by <see cref="ConfigsProvider"/> constructor in editor builds.
 		/// </summary>
@@ -66,25 +85,6 @@ namespace GameLovers.GameData
 			
 			_entries.Add(instance, new ProviderEntry(info));
 			_refs.Add(new WeakReference<IConfigsProvider>(instance));
-		}
-
-		/// <summary>
-		/// Enumerates snapshots of all currently tracked provider instances.
-		/// Automatically cleans up entries for garbage-collected instances.
-		/// </summary>
-		public static IEnumerable<ProviderSnapshot> EnumerateSnapshots()
-		{
-			for (int i = _refs.Count - 1; i >= 0; i--)
-			{
-				if (_refs[i].TryGetTarget(out var instance) && _entries.TryGetValue(instance, out var entry))
-				{
-					yield return entry.ToSnapshot(instance);
-				}
-				else
-				{
-					_refs.RemoveAt(i);
-				}
-			}
 		}
 
 		private static (string name, string filePath, int lineNumber) GetAutoName()
