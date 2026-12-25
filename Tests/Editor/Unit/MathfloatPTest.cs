@@ -288,8 +288,6 @@ namespace GameLovers.GameData.Tests
 			Assert.AreEqual(1090413845u, (a * b + MathfloatP.Sin(a)).RawValue);
 		}
 
-		#region Trigonometry Extended Tests
-
 		[Test]
 		// ADMIT: MathfloatP.Sin reduces the argument modulo 2pi, preserving the negative half of the cycle.
 		// RCR: MathfloatP.cs Sin - range reduction `% 2pi` -> `% pi` -> RED (Sin(5pi/4) becomes positive).
@@ -391,10 +389,6 @@ namespace GameLovers.GameData.Tests
 			Assert.AreEqual((float)(-Math.PI / 2), (float)MathfloatP.Atan2(floatP.MinusOne, floatP.Zero), Epsilon);
 		}
 
-		#endregion
-
-		#region Power/Exp/Log Extended Tests
-
 		[Test]
 		// ADMIT: MathfloatP.Pow carries a negative result sign when the base is negative and the exponent is an odd integer.
 		// RCR: MathfloatP.cs Pow - odd-exponent `sn = -floatP.One;` -> `sn = floatP.One;` -> RED (Pow(-2,3) returns 8).
@@ -456,10 +450,6 @@ namespace GameLovers.GameData.Tests
 			Assert.AreEqual(floatP.One, MathfloatP.Sqrt(floatP.One));
 		}
 
-		#endregion
-
-		#region Rounding Extended Tests
-
 		[Test]
 		// ADMIT: MathfloatP.Floor short-circuits and returns x when no fraction bits are set.
 		// RCR: MathfloatP.cs Floor - `(ui & m) == 0` early `return x;` -> `return floatP.Zero;` -> RED (Floor(5) returns 0).
@@ -496,10 +486,6 @@ namespace GameLovers.GameData.Tests
 			Assert.AreEqual((floatP)5f, MathfloatP.Round((floatP)5f));
 		}
 
-		#endregion
-
-		#region Utility Extended Tests
-
 		[Test]
 		// ADMIT: MathfloatP.LerpAngle advances from a along the shortest signed arc by t.
 		// RCR: MathfloatP.cs LerpAngle - `a + delta * Clamp01(t)` -> `a - ...` -> RED (0->90 at 0.5 returns -45).
@@ -530,10 +516,6 @@ namespace GameLovers.GameData.Tests
 			Assert.IsFalse(MathfloatP.Approximately((floatP)1.0f, (floatP)1.1f));
 		}
 
-		#endregion
-
-		#region Min/Max Extended Tests
-
 		[Test]
 		// ADMIT: MathfloatP.Max orders by `>` so +Infinity wins and -Infinity loses.
 		// RCR: MathfloatP.cs Max - `if (val1 > val2)` -> `if (val1 < val2)` -> RED (Max(+Inf,100) returns 100).
@@ -552,10 +534,6 @@ namespace GameLovers.GameData.Tests
 			Assert.AreEqual((floatP)(-100f), MathfloatP.Min((floatP)(-100f), floatP.PositiveInfinity));
 		}
 
-		#endregion
-
-		#region Abs Extended Tests
-
 		[Test]
 		// ADMIT: MathfloatP.Abs routes infinities through the sign-stripping branch, not the NaN passthrough.
 		// RCR: MathfloatP.cs Abs - drop `|| f.IsInfinity()` from the guard -> RED (Abs(-Infinity) stays negative).
@@ -565,10 +543,6 @@ namespace GameLovers.GameData.Tests
 			Assert.IsTrue(MathfloatP.Abs(floatP.PositiveInfinity).IsPositiveInfinity());
 		}
 
-		#endregion
-
-		#region Clamp Extended Tests
-
 		[Test]
 		// ADMIT: MathfloatP.Clamp passes a value equal to either bound through untouched.
 		// RCR: MathfloatP.cs Clamp - fall-through `return value;` -> `return min;` -> RED (Clamp(10,0,10) returns 0).
@@ -577,10 +551,6 @@ namespace GameLovers.GameData.Tests
 			Assert.AreEqual((floatP)0f, MathfloatP.Clamp((floatP)0f, (floatP)0f, (floatP)10f));
 			Assert.AreEqual((floatP)10f, MathfloatP.Clamp((floatP)10f, (floatP)0f, (floatP)10f));
 		}
-
-		#endregion
-
-		#region Determinism Extended Tests
 
 		[Test]
 		// ADMIT: MathfloatP.Sin/Cos/Tan must return bit-identical results to the reference implementation;
@@ -629,10 +599,6 @@ namespace GameLovers.GameData.Tests
 			Assert.AreEqual(1065965998u, (MathfloatP.Sin(a) * MathfloatP.Cos(b) + MathfloatP.Sqrt(c)).RawValue);
 		}
 
-		#endregion
-
-		#region ScaleB Tests
-
 		[Test]
 		// ADMIT: MathfloatP.ScaleB multiplies by 2^n by adding n to the exponent bias.
 		// RCR: MathfloatP.cs ScaleB - `0x7f + n` -> `0x7f - n` -> RED (ScaleB(1,2) returns 0.25, expected 4).
@@ -642,10 +608,6 @@ namespace GameLovers.GameData.Tests
 			Assert.AreEqual((floatP)8f, MathfloatP.ScaleB(floatP.One, 3));
 			Assert.AreEqual((floatP)0.5f, MathfloatP.ScaleB(floatP.One, -1));
 		}
-
-		#endregion
-
-		#region Edge Case Tests
 
 		[Test]
 		// ADMIT: MathfloatP.Lerp clamps t to [0,1] before interpolating, so a negative t yields a.
@@ -674,10 +636,6 @@ namespace GameLovers.GameData.Tests
 			Assert.AreEqual((floatP)0f, MathfloatP.SmoothStep((floatP)0f, (floatP)10f, (floatP)(-0.5f)));
 			Assert.AreEqual((floatP)10f, MathfloatP.SmoothStep((floatP)0f, (floatP)10f, (floatP)1.5f));
 		}
-
-		#endregion
-
-		#region Audit follow-up: untested-API stubs (Medium confidence)
 
 		[Test]
 		// ADMIT: MathfloatP.DivRem negates the quotient only when the operand signs differ.
@@ -768,6 +726,5 @@ namespace GameLovers.GameData.Tests
 			Assert.AreEqual(long.MaxValue, MathfloatP.RawDistance((floatP)1f, floatP.PositiveInfinity));
 		}
 
-		#endregion
 	}
 }
