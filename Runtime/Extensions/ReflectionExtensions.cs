@@ -9,11 +9,10 @@ using System.Text;
 
 namespace GameLovers.GameData
 {
-	/// <summary>
-	/// Container for extensions to use when using reflection in a code base
-	/// </summary>
+	/// <summary>Creates instances and accesses members through reflection.</summary>
 	/// <remarks>
 	/// <author>Bruno Coimbra, https://github.com/coimbrastudios/framework/blob/master/Coimbra/Utilities/ReflectionUtility.cs</author>
+	/// </remarks>
 	public static class ReflectionExtensions
 	{
 		private const string SignatureFormat = "{0}({1})";

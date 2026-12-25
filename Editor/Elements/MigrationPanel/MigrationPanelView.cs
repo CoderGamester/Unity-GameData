@@ -27,9 +27,7 @@ namespace GameLovers.GameData.Editor
 		private JsonViewerElement _outputJson;
 		private Label _logLabel;
 
-		/// <summary>Raised by the preview button.</summary>
 		public event Action PreviewRequested;
-		/// <summary>Raised by the apply button.</summary>
 		public event Action ApplyRequested;
 
 		public MigrationPanelView()
@@ -47,7 +45,6 @@ namespace GameLovers.GameData.Editor
 			_emptyState = new HelpBox("No migrations available in this project.", HelpBoxMessageType.Info);
 			_emptyState.style.display = DisplayStyle.None;
 
-			// Vertical split: migrations list (top) + preview section (bottom)
 			var verticalSplit = new TwoPaneSplitView(1, 220, TwoPaneSplitViewOrientation.Vertical);
 			verticalSplit.viewDataKey = "ConfigBrowser_MigrationVerticalSplit";
 			verticalSplit.style.flexGrow = 1;
@@ -64,7 +61,7 @@ namespace GameLovers.GameData.Editor
 		}
 
 		/// <summary>
-		/// Gets the trimmed custom JSON input provided by the user, or null when empty.
+		/// Gets trimmed JSON input. Returns null when the input field has no value.
 		/// </summary>
 		public string CustomJson
 		{
@@ -80,9 +77,6 @@ namespace GameLovers.GameData.Editor
 		/// </summary>
 		public int SelectedIndex => _migrationDropdown?.index ?? -1;
 
-		/// <summary>
-		/// Updates the header label text.
-		/// </summary>
 		public void SetHeader(string text)
 		{
 			_header.text = text;
@@ -117,26 +111,17 @@ namespace GameLovers.GameData.Editor
 			}
 		}
 
-		/// <summary>
-		/// Enables or disables the preview and apply buttons.
-		/// </summary>
 		public void SetButtonsEnabled(bool hasChoices, bool canApply)
 		{
 			_previewButton.SetEnabled(hasChoices);
 			_applyButton.SetEnabled(canApply);
 		}
 
-		/// <summary>
-		/// Displays the given JSON string in the input (before) viewer.
-		/// </summary>
 		public void SetInputJson(string json)
 		{
 			_inputJson.SetJson(json);
 		}
 
-		/// <summary>
-		/// Displays the given JSON string in the output (after) viewer.
-		/// </summary>
 		public void SetOutputJson(string json)
 		{
 			_outputJson.SetJson(json);
@@ -187,7 +172,6 @@ namespace GameLovers.GameData.Editor
 			title.style.unityFontStyleAndWeight = FontStyle.Bold;
 			title.style.marginBottom = 4;
 
-			// Custom JSON input section
 			var customInputSection = new VisualElement { style = { marginBottom = 6 } };
 			var customInputLabel = new Label("Custom Input JSON (paste legacy-schema JSON here):");
 			customInputLabel.style.marginBottom = 2;
@@ -203,7 +187,6 @@ namespace GameLovers.GameData.Editor
 			};
 			_customJsonInput.AddToClassList("unity-text-field__input");
 
-			// Migration selection and preview button row
 			var previewControlsRow = new VisualElement
 			{
 				style =

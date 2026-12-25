@@ -36,9 +36,6 @@ namespace GameLovers.GameData.Editor
 			Rebuild();
 		}
 
-		/// <summary>
-		/// Rebuilds the migration row list and refreshes the view.
-		/// </summary>
 		public void Rebuild()
 		{
 			_rows.Clear();
@@ -62,7 +59,6 @@ namespace GameLovers.GameData.Editor
 				.OrderBy(t => t.Name)
 				.ToList();
 
-			// Show empty state when no migrations are available.
 			if (migratableTypes.Count == 0)
 			{
 				_view.SetHeader("Migrations");
@@ -128,7 +124,6 @@ namespace GameLovers.GameData.Editor
 
 			var currentVersion = _provider.Version;
 
-			// Get all configs of this type from the provider
 			var allConfigs = _provider.GetAllConfigs();
 			if (!allConfigs.TryGetValue(row.ConfigType, out var container))
 			{
@@ -136,7 +131,6 @@ namespace GameLovers.GameData.Editor
 				return;
 			}
 
-			// Read configs into a list of (id, value) pairs
 			if (!ConfigsEditorUtil.TryReadConfigs(container, out var entries) || entries.Count == 0)
 			{
 				_view.SetLog($"Apply Failed: Could not read configs of type {row.ConfigType.Name}.");
@@ -145,7 +139,6 @@ namespace GameLovers.GameData.Editor
 
 			try
 			{
-				// Migrate each config and collect results
 				var migratedEntries = new List<(int Id, object Value)>();
 				int totalApplied = 0;
 
@@ -157,12 +150,10 @@ namespace GameLovers.GameData.Editor
 					var applied = MigrationRunner.Migrate(row.ConfigType, outputJson, currentVersion, row.ToVersion);
 					totalApplied += applied;
 
-					// Deserialize back to the config type
 					var migratedValue = outputJson.ToObject(row.ConfigType);
 					migratedEntries.Add((entry.Id, migratedValue));
 				}
 
-				// Create a new dictionary with migrated values using reflection
 				var dictionaryType = typeof(Dictionary<,>).MakeGenericType(typeof(int), row.ConfigType);
 				var newDictionary = (IDictionary)Activator.CreateInstance(dictionaryType);
 
@@ -171,13 +162,11 @@ namespace GameLovers.GameData.Editor
 					newDictionary.Add(id, value);
 				}
 
-				// Update the provider
 				var updateDict = new Dictionary<Type, IEnumerable> { { row.ConfigType, newDictionary } };
 				concreteProvider.UpdateTo(row.ToVersion, updateDict);
 
 				_view.SetLog($"Apply Success: Migrated {entries.Count} config(s), {totalApplied} migration step(s) applied. Provider now at v{row.ToVersion}.");
 
-				// Rebuild to reflect new state
 				Rebuild();
 			}
 			catch (Exception ex)

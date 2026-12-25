@@ -44,9 +44,9 @@ namespace GameLovers.GameData
 			}
 		}
 
-		/// <summary>The YAML-serialized key list. Editor introspection only — see AGENTS.md §4.</summary>
+		/// <summary>The YAML-serialized key list.</summary>
 		internal List<TKey> KeyDataInternal => _keyData;
-		/// <summary>The YAML-serialized value list. Editor introspection only — see AGENTS.md §4.</summary>
+		/// <summary>The YAML-serialized value list.</summary>
 		internal List<TValue> ValueDataInternal => _valueData;
 
 		/// <summary>

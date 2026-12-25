@@ -23,8 +23,8 @@ namespace GameLovers.GameData
 		/// <inheritdoc />
 		public override Vector2 ReadJson(JsonReader reader, Type objectType, Vector2 existingValue, bool hasExistingValue, JsonSerializer serializer)
 		{
-			var obj = serializer.Deserialize<Vector2Serializable>(reader);
-			return (Vector2)obj;
+			var serializedVector = serializer.Deserialize<Vector2Serializable>(reader);
+			return (Vector2)serializedVector;
 		}
 	}
 
@@ -49,8 +49,8 @@ namespace GameLovers.GameData
 		/// <inheritdoc />
 		public override Vector3 ReadJson(JsonReader reader, Type objectType, Vector3 existingValue, bool hasExistingValue, JsonSerializer serializer)
 		{
-			var obj = serializer.Deserialize<Vector3Serializable>(reader);
-			return (Vector3)obj;
+			var serializedVector = serializer.Deserialize<Vector3Serializable>(reader);
+			return (Vector3)serializedVector;
 		}
 	}
 
@@ -77,8 +77,8 @@ namespace GameLovers.GameData
 		/// <inheritdoc />
 		public override Vector4 ReadJson(JsonReader reader, Type objectType, Vector4 existingValue, bool hasExistingValue, JsonSerializer serializer)
 		{
-			var obj = serializer.Deserialize<Vector4Serializable>(reader);
-			return (Vector4)obj;
+			var serializedVector = serializer.Deserialize<Vector4Serializable>(reader);
+			return (Vector4)serializedVector;
 		}
 	}
 
@@ -105,8 +105,8 @@ namespace GameLovers.GameData
 		/// <inheritdoc />
 		public override Quaternion ReadJson(JsonReader reader, Type objectType, Quaternion existingValue, bool hasExistingValue, JsonSerializer serializer)
 		{
-			var obj = serializer.Deserialize<Vector4Serializable>(reader);
-			return (Quaternion)obj;
+			var serializedQuaternion = serializer.Deserialize<Vector4Serializable>(reader);
+			return (Quaternion)serializedQuaternion;
 		}
 	}
 }

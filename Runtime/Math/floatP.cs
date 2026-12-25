@@ -693,6 +693,7 @@ namespace GameLovers.GameData
 			}
 		}
 
+		/// <summary>Tests numeric equality. Signed zeros compare equal and NaN compares unequal to every value.</summary>
 		public static bool operator ==(floatP f1, floatP f2)
 		{
 			if (f1.RawExponent != 255)
@@ -715,6 +716,7 @@ namespace GameLovers.GameData
 			}
 		}
 
+		/// <summary>Tests numeric inequality. Returns true if either operand is NaN.</summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public static bool operator !=(floatP f1, floatP f2) => !(f1 == f2);
 
@@ -731,9 +733,11 @@ namespace GameLovers.GameData
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public static bool operator >(floatP f1, floatP f2) => !f1.IsNaN() && !f2.IsNaN() && f1.CompareTo(f2) > 0;
 
+		/// <summary>Tests whether the left operand is at most the right. Returns false if either operand is NaN.</summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public static bool operator <=(floatP f1, floatP f2) => !f1.IsNaN() && !f2.IsNaN() && f1.CompareTo(f2) <= 0;
 
+		/// <summary>Tests whether the left operand is at least the right. Returns false if either operand is NaN.</summary>
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public static bool operator >=(floatP f1, floatP f2) => !f1.IsNaN() && !f2.IsNaN() && f1.CompareTo(f2) >= 0;
 

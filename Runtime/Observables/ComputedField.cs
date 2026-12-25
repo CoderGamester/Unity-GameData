@@ -45,9 +45,6 @@ namespace GameLovers.GameData
 		private bool _isDirty = true;
 		private bool _isBatching;
 
-		// Declared as a partial method so calls are compiled out in player builds.
-		partial void EditorDebug_Register();
-
 		/// <inheritdoc />
 		public T Value
 		{
@@ -65,7 +62,7 @@ namespace GameLovers.GameData
 		public ComputedField(Func<T> computation)
 		{
 			_computation = computation;
-			EditorDebug_Register();
+			RegisterEditorDebug();
 		}
 
 		/// <inheritdoc />
@@ -160,6 +157,20 @@ namespace GameLovers.GameData
 			}
 		}
 
+		/// <summary>
+		/// Unsubscribes from every tracked dependency.
+		/// </summary>
+		public void Dispose()
+		{
+			foreach (var dependency in _dependencies)
+			{
+				dependency.Unsubscribe(OnDependencyChanged);
+			}
+			_dependencies.Clear();
+			_updateActions.Clear();
+			_dependencyActions.Clear();
+		}
+
 		private void Recompute()
 		{
 			// Track dependencies during computation
@@ -208,36 +219,10 @@ namespace GameLovers.GameData
 			_dependencyActions.Remove(onDependencyChanged);
 		}
 
-		/// <summary>
-		/// Unsubscribes from every tracked dependency.
-		/// </summary>
-		public void Dispose()
-		{
-			foreach (var dependency in _dependencies)
-			{
-				dependency.Unsubscribe(OnDependencyChanged);
-			}
-			_dependencies.Clear();
-			_updateActions.Clear();
-			_dependencyActions.Clear();
-		}
-
-
-		// ═══════════════════════════════════════════════════════════════════════════
-		// EDITOR-ONLY: Observable Debug Window Support
-		// ═══════════════════════════════════════════════════════════════════════════
-		// This section provides automatic registration of observable instances for
-		// the Observable Debug Window (Tools > Game Data > Observable Debugger).
-		//
-		// Features:
-		// - Zero configuration required from users
-		// - Automatic tracking using weak references (no memory leaks)
-		// - Live value/subscriber inspection via captured getters
-		//
-		// This code is compiled out in builds via #if UNITY_EDITOR.
-		// ═══════════════════════════════════════════════════════════════════════════
+		// Declared as a partial method so calls are compiled out in player builds.
+		partial void RegisterEditorDebug();
 #if UNITY_EDITOR
-		partial void EditorDebug_Register()
+		partial void RegisterEditorDebug()
 		{
 			ObservableDebugRegistry.Register(
 				instance: this,

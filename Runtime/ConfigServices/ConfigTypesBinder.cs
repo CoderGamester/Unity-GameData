@@ -5,11 +5,7 @@ using Newtonsoft.Json.Serialization;
 namespace GameLovers.GameData
 {
 	/// <summary>
-	/// A custom serialization binder that restricts deserialization to a whitelist of allowed types.
-	/// This prevents type injection attacks when using TypeNameHandling.Auto with Newtonsoft.Json.
-	/// 
-	/// The binder auto-discovers allowed types from the configs being serialized/deserialized,
-	/// plus allows common .NET collection types needed for internal structure.
+	/// Restricts JSON deserialization to registered types and the built-in types needed to represent config data.
 	/// </summary>
 	public class ConfigTypesBinder : ISerializationBinder
 	{
@@ -80,7 +76,6 @@ namespace GameLovers.GameData
 			{
 				types.Add(kvp.Key);
 				
-				// Also allow the Dictionary<int, T> concrete type for this config
 				var dictType = typeof(Dictionary<,>).MakeGenericType(typeof(int), kvp.Key);
 				types.Add(dictType);
 			}
@@ -99,12 +94,10 @@ namespace GameLovers.GameData
 			_allowedTypeNames.Add(type.FullName);
 			_allowedTypeNames.Add(type.AssemblyQualifiedName);
 			
-			// For generic types, also allow the generic type definition
 			if (type.IsGenericType && !type.IsGenericTypeDefinition)
 			{
 				_allowedTypes.Add(type.GetGenericTypeDefinition());
 				
-				// Allow generic arguments as well
 				foreach (var arg in type.GetGenericArguments())
 				{
 					AddAllowedType(arg);
@@ -115,12 +108,10 @@ namespace GameLovers.GameData
 		/// <inheritdoc />
 		public Type BindToType(string assemblyName, string typeName)
 		{
-			// Construct full type name
 			var fullTypeName = string.IsNullOrEmpty(assemblyName) 
 				? typeName 
 				: $"{typeName}, {assemblyName}";
 			
-			// Try to resolve the type
 			var type = Type.GetType(fullTypeName);
 			
 			if (type == null)
@@ -135,7 +126,6 @@ namespace GameLovers.GameData
 					$"Type '{fullTypeName}' could not be resolved. Ensure the type exists and is accessible.");
 			}
 			
-			// Check if type is allowed
 			if (IsTypeAllowed(type))
 			{
 				return type;
@@ -149,14 +139,12 @@ namespace GameLovers.GameData
 		/// <inheritdoc />
 		public void BindToName(Type serializedType, out string assemblyName, out string typeName)
 		{
-			// Use standard naming for serialization
 			assemblyName = serializedType.Assembly.FullName;
 			typeName = serializedType.FullName;
 		}
 
 		private bool IsTypeAllowed(Type type)
 		{
-			// Direct match
 			if (_allowedTypes.Contains(type))
 			{
 				return true;
@@ -176,7 +164,6 @@ namespace GameLovers.GameData
 				var genericDef = type.GetGenericTypeDefinition();
 				if (_allowedTypes.Contains(genericDef) || _builtInAllowedTypes.Contains(genericDef))
 				{
-					// Check all generic arguments
 					foreach (var arg in type.GetGenericArguments())
 					{
 						if (!IsTypeAllowed(arg))
@@ -188,13 +175,11 @@ namespace GameLovers.GameData
 				}
 			}
 			
-			// Check built-in allowed types
 			if (_builtInAllowedTypes.Contains(type))
 			{
 				return true;
 			}
 			
-			// Allow arrays of allowed types
 			if (type.IsArray)
 			{
 				return IsTypeAllowed(type.GetElementType());

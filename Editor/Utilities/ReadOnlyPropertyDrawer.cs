@@ -9,8 +9,7 @@ using GameLovers.GameData;
 namespace GameLoversEditor.GameData
 {
 	/// <summary>
-	/// This class contain custom drawer for ReadOnly attribute.
-	/// Supports both UI Toolkit (CreatePropertyGUI) and IMGUI (OnGUI) for custom inspector compatibility.
+	/// Displays properties marked with <see cref="ReadOnlyAttribute"/> in UI Toolkit and IMGUI inspectors.
 	/// </summary>
 	[CustomPropertyDrawer(typeof(ReadOnlyAttribute))]
 	public class ReadOnlyPropertyDrawer : PropertyDrawer
@@ -32,13 +31,9 @@ namespace GameLoversEditor.GameData
 		/// </summary>
 		public override void OnGUI(Rect position, SerializedProperty property, GUIContent label)
 		{
-			// Saving previous GUI enabled value
 			var previousGUIState = GUI.enabled;
-			// Disabling edit for property
 			GUI.enabled = false;
-			// Drawing Property
 			EditorGUI.PropertyField(position, property, label, true);
-			// Setting old GUI enabled value
 			GUI.enabled = previousGUIState;
 		}
 
