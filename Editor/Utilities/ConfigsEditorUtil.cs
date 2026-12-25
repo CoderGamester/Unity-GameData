@@ -66,6 +66,29 @@ namespace GameLovers.GameData.Editor
 			return true;
 		}
 
+		internal static ConfigKind GetConfigKind(IConfigsProvider provider, Type configType, IEnumerable container)
+		{
+			if (provider is ConfigsProvider configsProvider)
+			{
+				return configsProvider.GetConfigKind(configType);
+			}
+
+			return ConfigsProvider.HasSingletonShape(container) ? ConfigKind.Singleton : ConfigKind.Collection;
+		}
+
+		internal static ConfigSelection ResolveSelection(IConfigsProvider provider, ConfigEntryKey key)
+		{
+			if (!key.IsValid || provider == null ||
+			    !provider.GetAllConfigs().TryGetValue(key.Type, out var container) ||
+			    container is not IDictionary dictionary || !dictionary.Contains(key.Id) ||
+			    GetConfigKind(provider, key.Type, container) != key.Kind)
+			{
+				return default;
+			}
+
+			return new ConfigSelection(key, dictionary[key.Id]);
+		}
+
 		/// <summary>
 		/// Computes summary counts for the given <paramref name="provider"/>: the number of registered
 		/// config types and the total number of individual config entries across all types.

@@ -1,8 +1,14 @@
+using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using GameLovers.GameData;
 using GameLovers.GameData.Editor;
 using NUnit.Framework;
+using UnityEditor;
+using UnityEditor.UIElements;
+using UnityEngine;
+using UnityEngine.TestTools;
 using UnityEngine.UIElements;
 
 namespace GameLovers.GameData.Tests
@@ -70,6 +76,98 @@ namespace GameLovers.GameData.Tests
 			Assert.AreEqual(1, entries.Count);
 			Assert.AreEqual(typeof(MockCollectionConfig), entries[0].ConfigType);
 			Assert.AreEqual(20, entries[0].ConfigId);
+		}
+
+		[Test]
+		// ADMIT: ConfigTreeBuilder must keep a keyed config under Collections even when its only ID is 0.
+		// RCR: ConfigTreeBuilder.cs BuildTreeItems — classify from one entry at ID 0, as on the baseline
+		// → RED (the first singleton group entry was a collection type). 2026-12-25
+		public void BuildTreeItems_KeyedCollectionWithOnlyIdZero_StaysInCollectionGroup()
+		{
+			var provider = new ConfigsProvider();
+			provider.AddSingletonConfig(new MockSingletonConfig { Value = 1 });
+			provider.AddConfigs(config => config.Id, new List<MockCollectionConfig>
+			{
+				new MockCollectionConfig { Id = 0, Name = "Zero" }
+			});
+
+			var roots = ConfigTreeBuilder.BuildTreeItems(provider, null);
+			var singletonGroup = roots.Single(root => root.data.DisplayName == "Singletons");
+			var collectionGroup = roots.Single(root => root.data.DisplayName == "Collections");
+
+			var singletons = FlattenEntries(new[] { singletonGroup });
+			var collectionEntries = FlattenEntries(new[] { collectionGroup });
+			CollectionAssert.AreEqual(new[] { typeof(MockSingletonConfig) }, singletons.Select(node => node.ConfigType));
+			Assert.AreEqual(1, collectionEntries.Count);
+			var collectionEntry = collectionEntries[0];
+			Assert.AreEqual(typeof(MockCollectionConfig), collectionEntry.ConfigType);
+			Assert.AreEqual(0, collectionEntry.ConfigId);
+		}
+
+		[UnityTest]
+		// ADMIT: The selected Config Browser preview must reflect a replacement at the same type and ID.
+		// RCR: ConfigBrowserWindow.cs RefreshProviderList — restore the count-only refresh and stored selection
+		// from the baseline → RED (the preview was empty, with the replacement present in the provider). 2026-12-25
+		public IEnumerator Preview_SelectedConfigReplacedWithoutCountChange_ShowsCurrentValue()
+		{
+			const int configId = 24;
+			const string originalName = "Original browser config";
+			const string replacementName = "Replacement browser config";
+			var provider = new ConfigsProvider();
+			provider.AddConfigs(config => config.Id, new List<MockCollectionConfig>
+			{
+				new MockCollectionConfig { Id = configId, Name = originalName }
+			});
+			var snapshot = ConfigsProviderDebugRegistry.EnumerateSnapshots().Single(entry =>
+				entry.ProviderRef.TryGetTarget(out var target) && ReferenceEquals(target, provider));
+
+			var window = ScriptableObject.CreateInstance<ConfigBrowserWindow>();
+			try
+			{
+				window.Show();
+				var root = window.rootVisualElement;
+				var deadline = EditorApplication.timeSinceStartup + 5d;
+				while (root.Q<TreeView>() == null && EditorApplication.timeSinceStartup < deadline)
+				{
+					yield return null;
+				}
+
+				var tree = root.Q<TreeView>();
+				Assert.IsNotNull(tree, "The browser must build its tree before exercising selection.");
+				var providerMenu = root.Q<ToolbarMenu>();
+				var selectProvider = providerMenu.menu.MenuItems().OfType<DropdownMenuAction>().Single(item =>
+					item.name.EndsWith($"##{snapshot.Id}", StringComparison.Ordinal));
+				selectProvider.Execute();
+
+				var roots = ConfigTreeBuilder.BuildTreeItems(provider, null);
+				var itemId = ConfigTreeBuilder.FindTreeItemIdForEntry(roots, typeof(MockCollectionConfig), configId);
+				Assert.IsTrue(itemId.HasValue);
+				tree.ExpandAll();
+				tree.SetSelectionById(itemId.Value);
+				var preview = root.Q<JsonViewerElement>().Q<Label>();
+				StringAssert.Contains(originalName, preview.text, "The original selection must be visible.");
+
+				provider.AddAllConfigs(new Dictionary<Type, IEnumerable>
+				{
+					[typeof(MockCollectionConfig)] = new Dictionary<int, MockCollectionConfig>
+					{
+						[configId] = new MockCollectionConfig { Id = configId, Name = replacementName }
+					}
+				});
+				Assert.AreEqual(replacementName, provider.GetConfig<MockCollectionConfig>(configId).Name);
+
+				deadline = EditorApplication.timeSinceStartup + 2d;
+				while (!preview.text.Contains(replacementName) && EditorApplication.timeSinceStartup < deadline)
+				{
+					yield return null;
+				}
+
+				StringAssert.Contains(replacementName, preview.text, "The selection must resolve the replacement.");
+			}
+			finally
+			{
+				window.Close();
+			}
 		}
 
 		private static ConfigsProvider BuildProvider()

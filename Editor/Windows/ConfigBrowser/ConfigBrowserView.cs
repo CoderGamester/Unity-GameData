@@ -85,10 +85,16 @@ namespace GameLovers.GameData.Editor
 			_migrationsTab.SetValueWithoutNotify(!isBrowse);
 		}
 
-		public void SetTreeItems(IList<TreeViewItemData<ConfigNode>> items)
+		public void SetTreeItems(IList<TreeViewItemData<ConfigNode>> items, int? selectedItemId = null)
 		{
+			_treeView.SetSelectionWithoutNotify(Array.Empty<int>());
 			_treeView.SetRootItems(items);
 			_treeView.Rebuild();
+
+			if (selectedItemId.HasValue)
+			{
+				_treeView.SetSelectionByIdWithoutNotify(new[] { selectedItemId.Value });
+			}
 		}
 
 		/// <summary>
@@ -96,8 +102,8 @@ namespace GameLovers.GameData.Editor
 		/// </summary>
 		public void SelectTreeItem(int itemId)
 		{
-			_treeView.SetSelection(new List<int> { itemId });
-			_treeView.ScrollToItem(itemId);
+			_treeView.SetSelectionById(itemId);
+			_treeView.ScrollToItemById(itemId);
 		}
 
 		/// <summary>

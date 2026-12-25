@@ -26,7 +26,6 @@ namespace GameLovers.GameData.Editor
 		private static readonly Color _colorBorder = new Color(0.2f, 0.2f, 0.2f, 0.5f);
 
 		private readonly Dictionary<int, EntryStatus> _statusByIndex = new Dictionary<int, EntryStatus>();
-		private readonly HashSet<object> _seenKeys = new HashSet<object>();
 
 		private ListView _listView;
 		private Label _entriesLabel;
@@ -219,8 +218,8 @@ namespace GameLovers.GameData.Editor
 		{
 			serializedObject.Update();
 			_statusByIndex.Clear();
-			_seenKeys.Clear();
 
+			var seenKeys = new HashSet<object>();
 			var list = TryGetConfigsList(target);
 			var errorCount = 0;
 			var duplicateCount = 0;
@@ -240,7 +239,7 @@ namespace GameLovers.GameData.Editor
 					var pairType = pair.GetType();
 					var key = pairType.GetField("Key")?.GetValue(pair);
 					var value = pairType.GetField("Value")?.GetValue(pair);
-					var isDuplicate = key != null && !_seenKeys.Add(key);
+					var isDuplicate = key != null && !seenKeys.Add(key);
 					var validationErrors = ValidateObject(value);
 
 					if (isDuplicate) duplicateCount++;

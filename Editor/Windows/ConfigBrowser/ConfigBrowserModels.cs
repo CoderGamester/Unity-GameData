@@ -2,26 +2,44 @@ using System;
 
 namespace GameLovers.GameData.Editor
 {
+	internal readonly struct ConfigEntryKey
+	{
+		public readonly Type Type;
+		public readonly int Id;
+		public readonly ConfigKind Kind;
+
+		public bool IsValid => Type != null;
+		public bool IsSingleton => Kind == ConfigKind.Singleton;
+		public string IdLabel => IsSingleton ? "singleton" : Id.ToString();
+		public string DisplayName => $"{IdLabel}: {Type.Name}";
+		public int? ReportedId => IsSingleton ? null : Id;
+
+		public ConfigEntryKey(Type type, int id, ConfigKind kind)
+		{
+			Type = type;
+			Id = id;
+			Kind = kind;
+		}
+	}
+
 	/// <summary>
-	/// Represents the currently selected config entry in the Config Browser tree.
-	/// An invalid selection (no config chosen) has a null <see cref="ConfigType"/>.
+	/// A config entry resolved from the active provider for a single preview, validation, or export.
 	/// </summary>
 	internal readonly struct ConfigSelection
 	{
-		public readonly Type ConfigType;
-		public readonly int ConfigId;
+		public readonly ConfigEntryKey Key;
 		public readonly object Value;
 
-		public bool IsValid => ConfigType != null;
+		public bool IsValid => Key.IsValid;
 
-		public ConfigSelection(Type configType, int configId, object value)
+		public ConfigSelection(ConfigEntryKey key, object value)
 		{
-			ConfigType = configType;
-			ConfigId = configId;
+			Key = key;
 			Value = value;
 		}
 
-		public static ConfigSelection None() => new ConfigSelection(null, 0, null);
+		public ConfigSelection(Type configType, int configId, object value)
+			: this(new ConfigEntryKey(configType, configId, ConfigKind.Collection), value) { }
 	}
 
 	/// <summary>
@@ -80,23 +98,23 @@ namespace GameLovers.GameData.Editor
 	{
 		public readonly ConfigNodeKind Kind;
 		public readonly string DisplayName;
-		public readonly Type ConfigType;
-		public readonly int ConfigId;
-		public readonly object Value;
+		public readonly ConfigEntryKey Key;
 
-		private ConfigNode(ConfigNodeKind kind, string displayName, Type configType, int configId, object value)
+		public Type ConfigType => Key.Type;
+		public int ConfigId => Key.Id;
+
+		private ConfigNode(ConfigNodeKind kind, string displayName, ConfigEntryKey key)
 		{
 			Kind = kind;
 			DisplayName = displayName;
-			ConfigType = configType;
-			ConfigId = configId;
-			Value = value;
+			Key = key;
 		}
 
-		public static ConfigNode Header(string name) => new ConfigNode(ConfigNodeKind.Header, name, null, 0, null);
+		public static ConfigNode Header(string name) => new ConfigNode(ConfigNodeKind.Header, name, default);
 
-		public static ConfigNode Type(Type type, string name) => new ConfigNode(ConfigNodeKind.Type, name, type, 0, null);
+		public static ConfigNode Type(Type type, string name) =>
+			new ConfigNode(ConfigNodeKind.Type, name, new ConfigEntryKey(type, 0, ConfigKind.Collection));
 
-		public static ConfigNode Entry(Type type, int id, object value, string name) => new ConfigNode(ConfigNodeKind.Entry, name, type, id, value);
+		public static ConfigNode Entry(ConfigEntryKey key) => new ConfigNode(ConfigNodeKind.Entry, key.DisplayName, key);
 	}
 }

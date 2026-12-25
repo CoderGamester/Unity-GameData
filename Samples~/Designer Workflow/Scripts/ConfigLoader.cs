@@ -23,8 +23,8 @@ namespace GameLovers.GameData.Samples.DesignerWorkflow
 
 			// Settings: stored as a single entry (key 0)
 			var settings = default(GameSettingsConfig);
-			if (settingsAsset != null && settingsAsset.ConfigsDictionary != null &&
-			    settingsAsset.ConfigsDictionary.TryGetValue(GameSettingsAsset.SingletonKey, out var loadedSettings))
+			var settingsById = settingsAsset == null ? null : settingsAsset.ConfigsDictionary;
+			if (settingsById != null && settingsById.TryGetValue(GameSettingsAsset.SingletonKey, out var loadedSettings))
 			{
 				settings = loadedSettings;
 			}
